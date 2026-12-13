@@ -1,0 +1,265 @@
+/* ===== apps/music.css — 音乐（AppKit 观感） =====
+   专辑封面 150px、歌曲列表行 40px、底部播放条 64px、进度条 4px。 */
+
+.mu-wrap {
+  display: flex; flex-direction: column;
+  height: 100%; min-height: 0;
+  background: var(--app-content-bg);
+}
+
+/* ---------- 工具栏 ---------- */
+.mu-toolbar {
+  height: 40px; flex: none;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px;
+  background: var(--app-toolbar-bg);
+  border-bottom: .5px solid var(--app-hairline);
+}
+html.dark-mode .mu-toolbar {
+  background: var(--app-toolbar-bg);
+  border-bottom-color: var(--app-hairline);
+}
+.mu-toolbar .mac-seg { flex: none; }
+.mu-toolbar .mac-seg button { padding: 0 10px; font-size: 11.5px; }
+.mu-meta {
+  font-size: 11px; color: var(--label-2); min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 搜索框：AppKit rounded field（图标 + 输入） */
+.win-body .mu-toolbar .mu-search {
+  margin-left: auto; flex: none;
+  width: 180px; height: 22px; padding: 0 8px;
+  border-radius: 5px;
+  background: var(--app-field-bg);
+  border: .5px solid var(--app-hairline-strong);
+  box-shadow: inset 0 .5px 1.5px rgba(0,0,0,.05);
+  color: var(--label-2);
+  gap: 5px;
+}
+.win-body .mu-toolbar .mu-search:focus-within {
+  border-color: rgba(10,132,255,.65);
+  box-shadow: 0 0 0 3px rgba(10,132,255,.24);
+  background: var(--app-field-bg);
+}
+.win-body .mu-toolbar .mu-search svg { width: 12px; height: 12px; flex: none; }
+.win-body .mu-toolbar .mu-search input,
+.win-body .mu-toolbar .mu-search input:focus {
+  flex: 1; min-width: 0; height: auto; padding: 0;
+  border: none; border-radius: 0; background: transparent; box-shadow: none;
+  font-size: 12px; color: var(--label-1);
+}
+.win-body .mu-toolbar .mu-search input::placeholder { color: var(--label-3); }
+
+/* ---------- 主滚动区 ---------- */
+.mu-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 22px 20px; }
+
+/* ---------- 专辑 Hero ---------- */
+.win-body .mu-hero {
+  display: flex; gap: 20px; align-items: flex-end;
+  margin-bottom: 18px; padding: 16px;
+  border-radius: 10px;
+  border: .5px solid var(--app-hairline);
+  overflow: hidden;
+  position: relative;
+}
+/* 有专辑封面后 hero 背景就是封面本身，文字统一改白色（Apple Music 同款） */
+.win-body .mu-hero .mu-eyebrow,
+.win-body .mu-hero .mu-meta-line { color: rgba(255, 255, 255, .72); }
+.win-body .mu-hero .mu-album { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
+.win-body .mu-hero .mu-artist { color: rgba(255, 255, 255, .92); }
+.win-body .mu-hero .mac-btn.secondary {
+  background: rgba(255, 255, 255, .18);
+  border-color: rgba(255, 255, 255, .3);
+  color: #fff;
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .3);
+}
+.mu-cover {
+  width: 150px; height: 150px; border-radius: 8px; flex: none;
+  box-shadow: 0 10px 26px rgba(0,0,0,.22), inset 0 0 0 .5px rgba(255,255,255,.16);
+}
+.mu-hero-info { flex: 1; min-width: 0; padding-bottom: 2px; }
+.mu-eyebrow {
+  font-size: 10.5px; font-weight: 600; letter-spacing: .4px;
+  color: var(--label-2);
+}
+.mu-album {
+  font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.16;
+  color: var(--label-1); margin-top: 3px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mu-artist { font-size: 13px; font-weight: 500; color: var(--accent); margin-top: 3px; }
+.mu-meta-line { font-size: 11px; color: var(--label-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.mu-actions { display: flex; align-items: center; gap: 8px; margin-top: 13px; flex-wrap: wrap; }
+.win-body .mu-actions .mac-btn {
+  height: 22px; padding: 0 10px; flex: none; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 12px;
+}
+.mu-actions .mac-btn svg { flex: none; width: 12px; height: 12px; }
+
+/* ---------- 歌曲列表 ---------- */
+.mu-list-head {
+  display: grid; grid-template-columns: 22px 30px minmax(0,1fr) 50px;
+  align-items: center; gap: 10px;
+  padding: 0 8px 6px; margin-bottom: 2px;
+  font-size: 11px; font-weight: 500; color: var(--label-2);
+  border-bottom: .5px solid var(--app-hairline);
+}
+.mu-list-head .dur { text-align: right; }
+
+.win-body .mu-song-row {
+  display: grid; grid-template-columns: 22px 30px minmax(0,1fr) 50px;
+  align-items: center; gap: 10px;
+  height: 40px; min-height: 40px;
+  padding: 0 8px; border-radius: 6px; cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.win-body .mu-song-row:hover { background: var(--app-hover); }
+.mu-song-row .num {
+  font-size: 11px; color: var(--label-2); text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.mu-row-cover {
+  width: 30px; height: 30px; border-radius: 4px; flex: none;
+  box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08);
+}
+.mu-song-info { min-width: 0; }
+.mu-song-title {
+  font-size: 13px; font-weight: 500; line-height: 16px;
+  color: var(--label-1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mu-song-artist {
+  font-size: 11px; line-height: 14px; color: var(--label-2); margin-top: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mu-song-row .dur {
+  font-size: 11px; color: var(--label-2); text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 当前曲目：系统蓝薄层 + accent 标题 */
+.win-body .mu-song-row.current { background: var(--sel-bg-soft); }
+.win-body .mu-song-row.current:hover { background: var(--sel-bg-soft); }
+.win-body .mu-song-row.current .mu-song-title { color: var(--accent); font-weight: 600; }
+
+/* 播放中的跳动音柱 */
+.mu-eq { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 11px; }
+.mu-eq span {
+  width: 2px; height: 100%; border-radius: 1px; background: var(--accent);
+  transform-origin: 50% 100%;
+  animation: muEq .9s ease-in-out infinite;
+}
+.mu-eq span:nth-child(2) { animation-delay: .18s; }
+.mu-eq span:nth-child(3) { animation-delay: .36s; }
+@keyframes muEq {
+  0%, 100% { transform: scaleY(.32); }
+  50%      { transform: scaleY(1); }
+}
+
+.mu-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 52px 0; color: var(--label-2); font-size: 12px;
+}
+.mu-empty .big { font-size: 30px; opacity: .55; }
+
+/* ---------- 底部播放器：64px ---------- */
+.win-body .mu-player {
+  height: 64px; flex: none;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 14px;
+  background: var(--app-sidebar-bg);
+  border-top: .5px solid var(--app-hairline);
+  box-shadow: none;
+}
+html.dark-mode .win-body .mu-player { background: var(--app-sidebar-bg); border-top-color: var(--app-hairline); }
+.mu-mini-cover {
+  width: 34px; height: 34px; border-radius: 5px; flex: none;
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14), 0 1px 2px rgba(0,0,0,.16);
+}
+.mu-mini-info { width: 118px; flex: none; min-width: 0; }
+.mu-mini-title {
+  font-size: 12px; font-weight: 500; color: var(--label-1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mu-mini-artist {
+  font-size: 10.5px; color: var(--label-2); margin-top: 1px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.mu-transport { display: flex; align-items: center; gap: 2px; flex: none; }
+.mu-ctrl {
+  width: 26px; height: 26px; border-radius: 5px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--label-2);
+  background: transparent;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.mu-ctrl:hover { background: rgba(0,0,0,.06); color: var(--label-1); }
+.mu-ctrl:active { background: rgba(0,0,0,.12); }
+.mu-ctrl.on { color: var(--accent); }
+.mu-ctrl svg { width: 14px; height: 14px; }
+/* 上一首 / 下一首：16px 箭头 */
+.mu-transport > .mu-ctrl:nth-child(2) svg,
+.mu-transport > .mu-ctrl:nth-child(4) svg { width: 16px; height: 16px; }
+html.dark-mode .mu-ctrl:hover { background: rgba(255,255,255,.12); }
+
+.mu-play-btn {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #fff;
+  box-shadow: 0 .5px 1.5px rgba(0,0,0,.24);
+  transition: transform 90ms ease, filter 120ms ease;
+}
+.mu-play-btn:hover { filter: brightness(1.06); }
+.mu-play-btn:active { transform: scale(.92); filter: brightness(.94); }
+.mu-play-btn.playing { animation: none; }
+.mu-play-btn svg { width: 13px; height: 13px; }
+
+.mu-progress { flex: 1 1 auto; min-width: 60px; display: flex; flex-direction: column; gap: 3px; }
+.mu-bar {
+  position: relative; height: 4px; border-radius: 2px;
+  background: rgba(0,0,0,.14); cursor: pointer; overflow: hidden;
+  transition: background-color 120ms ease;
+}
+.mu-bar:hover { background: rgba(0,0,0,.22); }
+html.dark-mode .mu-bar { background: rgba(255,255,255,.20); }
+html.dark-mode .mu-bar:hover { background: rgba(255,255,255,.3); }
+.mu-bar-fill {
+  height: 100%; width: 100%; border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .22s linear;
+}
+.mu-bar:hover .mu-bar-fill { filter: brightness(1.1); }
+
+.mu-time {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.mu-vol {
+  display: flex; align-items: center; gap: 6px; flex: none; width: 108px;
+  color: var(--label-2);
+}
+.mu-vol .mac-range { flex: 1; min-width: 0; height: 4px; }
+.win-body .mu-vol .mac-range::-webkit-slider-thumb {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.06);
+}
+.mu-vol-icon { display: flex; align-items: center; justify-content: center; flex: none; }
+.mu-vol-icon svg { width: 13px; height: 13px; }
+
+/* 随机 / 循环开启时的 hero 按钮高亮 */
+.win-body .mu-actions .mac-btn.secondary.is-on {
+  color: var(--accent);
+  border-color: rgba(10,132,255,.42);
+  background: rgba(10,132,255,.10);
+}
+.win-body .mu-actions .mac-btn.secondary.is-on:hover { background: rgba(10,132,255,.16); }
+html.dark-mode .win-body .mu-actions .mac-btn.secondary.is-on { background: rgba(10,132,255,.24); }
+.mu-ctrl.on svg { color: var(--accent); }

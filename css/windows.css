@@ -1,0 +1,230 @@
+/* ===== windows.css — 窗口系统（v2 打磨） ===== */
+#windows-layer { position: absolute; inset: 0; z-index: 1000; pointer-events: none; }
+
+.win {
+  position: absolute; pointer-events: auto;
+  background: var(--win-bg); border-radius: var(--radius-win, 11px);
+  box-shadow: var(--shadow-win);
+  display: flex; flex-direction: column; overflow: hidden;
+  min-width: 320px; min-height: 200px;
+  transform-origin: 50% 50%;
+  /* 焦点切换时阴影/圆角平滑过渡；拖动/缩放即时 */
+  transition: box-shadow var(--dur-base, 220ms) var(--ease-standard, ease),
+              border-radius var(--dur-base, 220ms) var(--ease-standard, ease);
+}
+.win.inactive {
+  box-shadow: var(--shadow-win-inactive);
+}
+.win.inactive .win-title { color: var(--text-sec); }
+
+/* ---- 开合动画 ----
+   macOS：窗口从略小、略低的位置弹入（临界阻尼，不过冲）；
+   关闭时更快、更平（用户已经决定离开，不要拖泥带水）。 */
+.win.opening {
+  transform-origin: center top;
+  animation: winOpen 220ms var(--ease-spring, cubic-bezier(.32,.72,0,1)) both;
+}
+@keyframes winOpen {
+  from { opacity: 0; transform: scale(.975) translateY(6px); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.win.closing {
+  pointer-events: none;
+  transform-origin: center top;
+  animation: winClose 140ms var(--ease-exit, cubic-bezier(.4,0,1,1)) both;
+}
+@keyframes winClose {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to   { opacity: 0; transform: scale(.992) translateY(1px); }
+}
+.win.minimizing { opacity: 0; }
+.win.maximized { border-radius: 0; }
+
+/* 还原落位后的轻微回弹（1.2%，仅视觉，不参与几何插值） */
+.win.restore-pop { animation: restorePop 220ms var(--ease-spring, cubic-bezier(.32,.72,0,1)) both; }
+@keyframes restorePop {
+  from { transform: scale(1.012); }
+  to   { transform: none; }
+}
+
+/* 最大化 / 贴边：用同一条弹簧曲线，避免"跳"过去 */
+.win.snapping {
+  transition:
+    left 300ms var(--ease-spring, cubic-bezier(.32,.72,0,1)),
+    top 300ms var(--ease-spring, cubic-bezier(.32,.72,0,1)),
+    width 300ms var(--ease-spring, cubic-bezier(.32,.72,0,1)),
+    height 300ms var(--ease-spring, cubic-bezier(.32,.72,0,1)),
+    border-radius 200ms var(--ease-standard, cubic-bezier(.2,.8,.2,1));
+}
+
+/* 拖动中：取消过渡、提升阴影、轻微放大以制造"抬起"手感 */
+.win.dragging {
+  transition: none !important;
+  box-shadow:
+    0 0 0 .5px rgba(0,0,0,.16),
+    0 8px 20px rgba(0,0,0,.18),
+    0 26px 60px rgba(0,0,0,.24),
+    0 48px 120px rgba(0,0,0,.28);
+  will-change: transform;
+}
+.win.dragging .win-body { pointer-events: none; }
+.win.resizing { transition: none !important; }
+
+/* 吸附加亮提示（同一条临界阻尼弹簧，时长与 animateRect(300) 对齐） */
+.win.snapping { transition: left 300ms var(--ease-spring, cubic-bezier(.32,.72,0,1)),
+                            top 300ms var(--ease-spring, cubic-bezier(.32,.72,0,1)),
+                            width 300ms var(--ease-spring, cubic-bezier(.32,.72,0,1)),
+                            height 300ms var(--ease-spring, cubic-bezier(.32,.72,0,1)),
+                            border-radius 200ms var(--ease-standard, ease); }
+
+.win.shaking { animation: winShake .42s cubic-bezier(.36,.07,.19,.97); }
+@keyframes winShake {
+  0%,100% { transform: translateX(0); } 20% { transform: translateX(-11px); }
+  40% { transform: translateX(9px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(5px); }
+}
+
+/* ---- 标题栏 ---- */
+.win-titlebar {
+  height: 52px; flex: none; display: flex; align-items: center;
+  padding: 0 13px; gap: 12px; position: relative;
+  background: linear-gradient(180deg, rgba(248,248,250,1) 0%, rgba(234,234,239,1) 100%);
+  border-bottom: var(--hairline);
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.75);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.win.inactive .win-titlebar { opacity: .66; }
+.win-titlebar:active { cursor: default; }
+
+/* 交通灯 */
+.traffic-lights {
+  display: flex; gap: 8px; align-items: center; padding: 4px; margin: -4px;
+  border-radius: 7px; position: relative; z-index: 3;
+}
+.traffic-lights:focus-visible { box-shadow: var(--focus-ring); outline: none; }
+.tl {
+  width: 12px; height: 12px; border-radius: 50%; position: relative; cursor: pointer;
+  box-shadow: inset 0 0 0 .5px rgba(0,0,0,.14), inset 0 1px 1px rgba(255,255,255,.28);
+  transition: filter var(--dur-instant) var(--ease-standard),
+              transform var(--dur-instant) var(--ease-standard);
+}
+.tl:hover { filter: brightness(1.06); }
+.tl:active { transform: scale(.9); filter: brightness(.86); }
+.tl.close { background: #ff5f57; }
+.tl.min { background: #febc2e; }
+.tl.max { background: #28c840; }
+.win.inactive .tl { background: #d4d4d8; }
+.tl::after {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 8.5px; font-weight: 800; color: rgba(0,0,0,.56); opacity: 0;
+  line-height: 1; padding-bottom: 1px; transition: opacity 90ms var(--ease-out, ease);
+}
+.traffic-lights:hover .tl::after { opacity: 1; }
+.tl.close::after { content: "✕"; }
+.tl.min::after { content: "–"; }
+.tl.max::after { content: "+"; font-size: 10px; }
+/* 键盘/悬停命中区比视觉圆点大，提升可点性 */
+.tl::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+
+.win-title {
+  position: absolute; left: 86px; right: 86px; text-align: center;
+  font-size: 13px; font-weight: 600; letter-spacing: -.06px; color: var(--text-main);
+  pointer-events: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: color var(--dur-base) var(--ease-standard);
+}
+.win-titlebar-tools { margin-left: auto; display: flex; gap: 8px; align-items: center; z-index: 3; }
+.win-tool-btn {
+  height: 26px; padding: 0 9px; border-radius: var(--radius-ctl, 6px); font-size: 12px;
+  color: var(--text-sec); background: rgba(0,0,0,.05);
+  display: flex; align-items: center; gap: 5px;
+  transition: background-color var(--dur-fast) var(--ease-standard),
+              transform var(--dur-instant) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+.win-tool-btn:hover { background: rgba(0,0,0,.1); color: var(--text-main); }
+.win-tool-btn:active { transform: scale(.96); }
+
+/* 带内嵌工具栏的窗口使用紧凑标题栏，视觉上合并为一块 macOS 统一工具栏 */
+.win:has(.fx-toolbar) .win-titlebar,
+.win:has(.sf-toolbar) .win-titlebar,
+.win:has(.cal-head) .win-titlebar,
+.win:has(.mu-player) .win-titlebar,
+.win:has(.nt-list) .win-titlebar {
+  height: 38px;
+}
+.win:has(.fx-toolbar) .win-title,
+.win:has(.sf-toolbar) .win-title,
+.win:has(.cal-head) .win-title,
+.win:has(.mu-player) .win-title,
+.win:has(.nt-list) .win-title { font-size: 12.5px; }
+.win:has(.fx-toolbar) .win-titlebar,
+.win:has(.sf-toolbar) .win-titlebar,
+.win:has(.cal-head) .win-titlebar,
+.win:has(.mu-player) .win-titlebar,
+.win:has(.nt-list) .win-titlebar {
+  border-bottom: none;
+  box-shadow: none;
+}
+/* 工具栏与标题栏使用同一块"材质"（应用只需保证自身 toolbar 背景透明或同色） */
+.fx-toolbar, .sf-toolbar {
+  border-top: none;
+  border-bottom: var(--hairline);
+}
+
+/* 深色界面应用（计算器 / 股市 / 天气）使用深色窗口 chrome，更贴近 macOS 原生观感 */
+.win:has(.calc-wrap) .win-titlebar,
+.win:has(.ex-stk) .win-titlebar,
+.win:has(.ex-wx) .win-titlebar {
+  background: linear-gradient(180deg, #2d2d31 0%, #232326 100%);
+  border-bottom-color: rgba(255,255,255,.09);
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.07);
+}
+.win:has(.calc-wrap) .win-title,
+.win:has(.ex-stk) .win-title,
+.win:has(.ex-wx) .win-title { color: rgba(255,255,255,.86); }
+
+/* ---- 内容区 ---- */
+.win-body { flex: 1; overflow: auto; position: relative; background: var(--win-bg); }
+.win-body.no-scroll { overflow: hidden; }
+.win.opening .win-body,
+.win.closing .win-body { pointer-events: none; }
+
+/* ---- 缩放手柄 ---- */
+.resize-handle { position: absolute; z-index: 6; }
+.resize-handle:hover { background: rgba(10,132,255,.16); }
+.rh-e { top: 0; right: 0; width: 7px; height: 100%; cursor: ew-resize; }
+.rh-s { bottom: 0; left: 0; height: 7px; width: 100%; cursor: ns-resize; }
+.rh-se { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+.rh-w { top: 0; left: 0; width: 7px; height: 100%; cursor: ew-resize; }
+.rh-n { top: 0; left: 0; height: 7px; width: 100%; cursor: ns-resize; }
+.rh-nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+.rh-ne { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+.rh-sw { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+
+/* ---- 窗口内的通用侧边栏布局 ---- */
+.app-split { display: flex; height: 100%; }
+.app-sidebar {
+  width: 190px; flex: none; background: var(--sidebar-bg);
+  border-right: var(--hairline); overflow-y: auto; padding: 10px 8px;
+}
+.app-sidebar.dark { background: rgba(240,240,244,.9); }
+.sb-section { margin-bottom: 16px; }
+.sb-title { font-size: 11px; font-weight: 700; color: var(--text-sec); padding: 4px 9px; }
+.sb-item {
+  display: flex; align-items: center; gap: 8px; padding: 5px 9px;
+  border-radius: 6px; font-size: 13px; color: var(--text-main);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.sb-item:hover { background: var(--hover-tint, rgba(0,0,0,.06)); }
+.sb-item.active { background: var(--press-tint, rgba(0,0,0,.11)); font-weight: 600; }
+.sb-emoji { width: 17px; text-align: center; font-size: 14px; }
+.app-main { flex: 1; overflow: auto; min-width: 0; }
+
+/* ---- 暗色模式补充（标题栏与工具按钮由 applyTheme 注入，这里补窗口本体） ---- */
+html.dark-mode .win.dragging {
+  box-shadow: 0 0 0 .5px rgba(255,255,255,.08), 0 8px 20px rgba(0,0,0,.5),
+              0 26px 60px rgba(0,0,0,.55), 0 48px 120px rgba(0,0,0,.6);
+}
+html.dark-mode .tl::after { color: rgba(0,0,0,.62); }
+html.dark-mode .win.inactive .tl { background: #4a4a4e; }
+html.dark-mode .app-sidebar.dark { background: rgba(38,38,42,.92); }

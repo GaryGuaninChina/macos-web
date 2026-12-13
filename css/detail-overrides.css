@@ -1,0 +1,119 @@
+/* ============================================================
+   detail-overrides.css — 细节还原覆盖层（最后加载）
+   对应 _macos_qa/DETAIL-SPEC.md：
+   - 天气 App 详情卡片按 macOS 参考图重排（标签 13 / 数值 24 / 圆角 14 / 0.5px 边）
+   - 天气侧栏行高、字号对齐系统 App 侧栏
+   这里用 !important 是因为天气的样式由 extras.js 运行时注入 <style>，
+   在文档流里后于本文件；只有提高特异度 + important 才能稳定覆盖。
+   ============================================================ */
+
+/* ---------- 照片 App：灯箱遮罩 ----------
+   app-solid 的「应用内容实心」批次把 .ph-lb 也刷成了白色，
+   这里用更高特异性恢复成压暗整窗的黑色遮罩。 */
+html body .win .win-body .ph-lb {
+  background: rgba(0, 0, 0, .78);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.dark-mode body .win .win-body .ph-lb { background: rgba(0, 0, 0, .86); }
+
+/* ---------- 天气：详情卡片 ---------- */
+html body .win .ex-wx-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 16px 20px;
+}
+
+html body .win .ex-wx-detail {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 98px;
+  padding: 14px 16px 15px !important;
+  border-radius: var(--card-radius, 14px) !important;
+  background: rgba(255, 255, 255, .17) !important;
+  border: .5px solid rgba(255, 255, 255, .30) !important;
+  box-shadow: none !important;
+  transition: background-color 120ms var(--ease-out-quart, cubic-bezier(.25,1,.5,1)),
+              border-color 120ms var(--ease-out-quart, cubic-bezier(.25,1,.5,1));
+}
+
+html body .win .ex-wx-detail:hover {
+  background: rgba(255, 255, 255, .24) !important;
+  border-color: rgba(255, 255, 255, .42) !important;
+}
+
+html body .win .ex-wx-detail-k {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px !important;
+  font-weight: 400;
+  letter-spacing: 0 !important;
+  opacity: .92 !important;
+  line-height: 1.2;
+}
+
+html body .win .ex-wx-detail-k svg {
+  width: 14px !important;
+  height: 14px !important;
+  opacity: .85 !important;
+  flex: none;
+}
+
+html body .win .ex-wx-detail-v {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  letter-spacing: -.02em;
+  margin-top: 0 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+html.dark-mode body .win .ex-wx-detail {
+  background: rgba(255, 255, 255, .09) !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+}
+html.dark-mode body .win .ex-wx-detail:hover {
+  background: rgba(255, 255, 255, .15) !important;
+  border-color: rgba(255, 255, 255, .24) !important;
+}
+
+/* 窗口较窄时（内容区 < 520px）退回两列，避免数值挤爆 */
+@media (max-width: 940px) {
+  html body .win .ex-wx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- 天气：城市侧栏 ---------- */
+html body .win .ex-wx-side {
+  width: 212px;
+  padding: 8px 8px 10px;
+}
+
+html body .win .ex-wx-side-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  opacity: .58;
+  padding: 6px 8px 2px;
+}
+
+html body .win .ex-wx-city {
+  height: 30px;
+  padding: 0 8px !important;
+  border-radius: 6px;
+}
+
+html body .win .ex-wx-city-name {
+  width: auto !important;
+  flex: 1;
+  font-size: 13px !important;
+  opacity: .92;
+}
+
+html body .win .ex-wx-city-temp {
+  font-size: 13px !important;
+  opacity: .9;
+}

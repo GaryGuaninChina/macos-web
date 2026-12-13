@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>macOS Web — 交互式桌面</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/desktop.css">
+<link rel="stylesheet" href="css/windows.css">
+<link rel="stylesheet" href="css/apps.css">
+<link rel="stylesheet" href="css/apps/settings.css">
+<link rel="stylesheet" href="css/apps/finder.css">
+<link rel="stylesheet" href="css/apps/notes.css">
+<link rel="stylesheet" href="css/apps/calculator.css">
+<link rel="stylesheet" href="css/apps/terminal.css">
+<link rel="stylesheet" href="css/apps/calendar.css">
+<link rel="stylesheet" href="css/apps/photos.css">
+<link rel="stylesheet" href="css/apps/music.css">
+<link rel="stylesheet" href="css/apps/reminders.css">
+<link rel="stylesheet" href="css/apps/safari.css">
+<link rel="stylesheet" href="css/siri.css">
+<!-- Liquid Glass 材质层：最后加载，覆盖此前的扁平材质 -->
+<link rel="stylesheet" href="css/liquid-glass.css">
+<!-- v8：外壳玻璃 / 应用实心 / 隐藏滚动条（必须在 liquid-glass 之后） -->
+<link rel="stylesheet" href="css/app-solid.css">
+<!-- AppKit 层：应用内部的字体/控件尺寸/列表行/输入框（最后加载） -->
+<link rel="stylesheet" href="css/macos-apps.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/detail-overrides.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127822;</text></svg>">
+</head>
+<body>
+
+<!-- 启动画面 -->
+<div id="boot-screen">
+  <div class="boot-inner">
+    <svg class="boot-logo" viewBox="0 0 24 24" width="90" height="90" fill="#fff">
+      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
+    </svg>
+    <div class="boot-bar"><div class="boot-fill"></div></div>
+  </div>
+</div>
+
+<!-- 锁屏 / 登录 -->
+<div id="lock-screen" class="hidden">
+  <div class="lock-top">
+    <div class="lock-date" id="lock-date">星期五 10月18日</div>
+    <div class="lock-time" id="lock-time">14:08</div>
+  </div>
+  <div class="lock-user">
+    <div class="lock-avatar">
+      <svg viewBox="0 0 24 24" width="64" height="64" fill="rgba(255,255,255,.92)">
+        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+      </svg>
+    </div>
+    <div class="lock-name">用户</div>
+    <div class="lock-pass">
+      <input type="password" id="lock-input" placeholder="输入密码" autocomplete="off">
+      <button id="lock-go" aria-label="登录">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="lock-hint">按回车登录（任意密码均可）</div>
+  </div>
+  <div class="lock-bottom">
+    <button class="lock-btn" id="lock-restart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>重新启动</button>
+    <button class="lock-btn" id="lock-sleep"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>睡眠</button>
+    <button class="lock-btn" id="lock-shutdown"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>关机</button>
+  </div>
+</div>
+
+<!-- 睡眠遮罩 -->
+<div id="sleep-overlay" class="hidden"></div>
+
+<!-- 桌面 -->
+<div id="desktop">
+  <!-- 菜单栏 -->
+  <div id="menubar">
+    <div class="mb-left">
+      <div class="mb-item mb-apple" data-menu="apple">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+          <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
+        </svg>
+      </div>
+      <div class="mb-item mb-appname" data-menu="app" id="mb-appname">访达</div>
+      <div class="mb-item" data-menu="file" id="mb-menu-file">文件</div>
+      <div class="mb-item" data-menu="edit" id="mb-menu-edit">编辑</div>
+      <div class="mb-item" data-menu="view" id="mb-menu-view">显示</div>
+      <div class="mb-item" data-menu="go" id="mb-menu-go">前往</div>
+      <div class="mb-item" data-menu="window" id="mb-menu-window">窗口</div>
+      <div class="mb-item" data-menu="help" id="mb-menu-help">帮助</div>
+    </div>
+    <div class="mb-right">
+      <div class="mb-item mb-icon" id="mb-battery" title="电池">
+        <span class="batt-pct" id="batt-pct">86%</span>
+        <svg viewBox="0 0 28 14" width="24" height="12"><rect x="1" y="1.5" width="21" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/><rect x="2.8" y="3.3" width="15" height="7.4" rx="1.6" fill="currentColor"/><path d="M23.6 5v4c1.2-.3 1.7-1 1.7-2s-.5-1.7-1.7-2z" fill="currentColor" opacity=".55"/></svg>
+      </div>
+      <div class="mb-item mb-icon" id="mb-wifi" title="Wi-Fi">
+        <svg viewBox="0 0 20 16" width="17" height="14" fill="currentColor"><path d="M10 13.2a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM6.6 9.8a5.4 5.4 0 0 1 6.8 0l1.3-1.5a7.4 7.4 0 0 0-9.4 0zM3.4 6.2a10 10 0 0 1 13.2 0l1.3-1.5a12 12 0 0 0-15.8 0z"/></svg>
+      </div>
+      <div class="mb-item mb-icon" id="mb-search" title="聚焦搜索">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8L17 17"/></svg>
+      </div>
+      <div class="mb-item mb-icon" id="mb-siri" title="Siri">
+        <span class="mb-siri-orb" aria-hidden="true"></span>
+      </div>
+      <div class="mb-item mb-icon" id="mb-cc" title="控制中心">
+        <svg viewBox="0 0 22 16" width="18" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2" width="20" height="5" rx="2.5"/><rect x="1" y="9" width="20" height="5" rx="2.5"/><circle cx="6" cy="4.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="16" cy="11.5" r="1.6" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <div class="mb-item" id="mb-clock"><span id="mb-clock-text">10月18日 周五 14:08</span></div>
+    </div>
+  </div>
+
+  <!-- 下拉菜单容器 -->
+  <div id="menu-dropdown" class="hidden"></div>
+
+  <!-- 控制中心 -->
+  <div id="control-center" class="hidden"></div>
+
+  <!-- 通知中心 -->
+  <div id="notif-center" class="hidden"></div>
+
+  <!-- 通知横幅 -->
+  <div id="notif-banners"></div>
+
+  <!-- 桌面图标 -->
+  <div id="desktop-icons"></div>
+
+  <!-- 窗口层 -->
+  <div id="windows-layer"></div>
+
+  <!-- 调度中心 -->
+  <div id="mission-control" class="hidden">
+    <div class="mc-spaces">
+      <div class="mc-space active"><div class="mc-space-thumb"></div><span>桌面 1</span></div>
+      <div class="mc-space" id="mc-add-space"><div class="mc-space-thumb add">+</div><span>添加桌面</span></div>
+    </div>
+    <div class="mc-windows" id="mc-windows"></div>
+  </div>
+
+  <!-- 启动台 -->
+  <div id="launchpad" class="hidden">
+    <div class="lp-search-wrap">
+      <input id="launchpad-search" type="text" placeholder="搜索">
+    </div>
+    <div class="lp-grid" id="launchpad-grid"></div>
+    <div class="lp-pages"><span class="lp-dot active"></span></div>
+  </div>
+
+  <!-- Spotlight -->
+  <div id="spotlight" class="hidden">
+    <div class="spot-box">
+      <div class="spot-input-row">
+        <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8L17 17"/></svg>
+        <input id="spotlight-input" type="text" placeholder="聚焦搜索" autocomplete="off">
+      </div>
+      <div class="spot-results" id="spotlight-results"></div>
+    </div>
+  </div>
+
+  <!-- Siri -->
+  <div id="siri-overlay" class="hidden">
+    <div class="siri-glow"></div>
+    <div class="siri-orb" id="siri-orb">
+      <div class="orb-ring r2"></div>
+      <div class="orb-ring r1"></div>
+      <div class="orb-core"></div>
+      <div class="orb-spec"></div>
+    </div>
+    <div class="siri-status" id="siri-status">你好，我是 Siri</div>
+    <div class="siri-panel" id="siri-panel">
+      <div class="siri-panel-head">
+        <div class="siri-brand"><span class="siri-mini-orb" aria-hidden="true"></span><span>Siri</span></div>
+        <div class="siri-tools" id="siri-tools"></div>
+      </div>
+      <div class="siri-transcript" id="siri-transcript"></div>
+      <div class="siri-input-row">
+        <input id="siri-text-input" type="text" placeholder="对着 Siri 说点什么…" autocomplete="off">
+        <button id="siri-send" title="发送">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+    </div>
+    <button class="siri-close" id="siri-close" title="关闭">✕</button>
+  </div>
+
+  <!-- 桌面右键菜单 -->
+  <div id="ctx-menu" class="hidden"></div>
+
+  <!-- Dock -->
+  <div id="dock-wrap">
+    <div id="dock"></div>
+    <div id="dock-indicator"></div>
+  </div>
+</div>
+
+<!-- 通知 Toast -->
+<div id="toast-area"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/store.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/appdata.js"></script>
+<script src="js/liquid-glass.js"></script>
+<script src="js/wallpapers.js"></script>
+<script src="js/window-manager.js"></script>
+<script src="js/menubar.js"></script>
+<script src="js/control-center.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/spotlight.js"></script>
+<script src="js/dock.js"></script>
+<script src="js/launchpad.js"></script>
+<script src="js/apps/settings.js"></script>
+<script src="js/apps/finder.js"></script>
+<script src="js/apps/notes.js"></script>
+<script src="js/apps/calculator.js"></script>
+<script src="js/apps/terminal.js"></script>
+<script src="js/apps/calendar.js"></script>
+<script src="js/apps/photos-data.js"></script>
+<script src="js/apps/photos.js"></script>
+<script src="js/apps/music.js"></script>
+<script src="js/apps/reminders.js"></script>
+<script src="js/apps/safari.js"></script>
+<script src="js/apps/misc.js"></script>
+<script src="js/apps/extras.js"></script>
+<script src="js/apps/more.js"></script>
+<script src="js/apps/textedit.js"></script>
+<script src="js/apps/preview.js"></script>
+<script src="js/siri.js"></script>
+<script src="js/desktop.js"></script>
+<script src="js/main.js"></script>
+<script src="js/wall-lum.js"></script>
+<script src="js/auto-contrast.js"></script>
+<script src="js/hud.js"></script>
+</body>
+</html>

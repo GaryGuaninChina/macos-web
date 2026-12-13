@@ -1,0 +1,228 @@
+/* ===== apps/photos.css — 照片（AppKit 观感） =====
+   网格间距 4px、悬停放大 1.02、侧栏行 26px、头部工具栏 52px。 */
+
+/* ---------- 头部 / 工具栏 ---------- */
+.ph-head {
+  display: flex; align-items: center; gap: 12px;
+  height: 52px; flex: none;
+  padding: 0 20px;
+  background: var(--app-toolbar-bg);
+  border-bottom: .5px solid var(--app-hairline);
+}
+.ph-title-wrap { min-width: 0; }
+.ph-title {
+  font-size: 20px; font-weight: 700; letter-spacing: -.02em;
+  color: var(--label-1); line-height: 1.2;
+}
+.ph-sub {
+  font-size: 11px; color: var(--label-2); margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.ph-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.ph-zoom { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--label-2); }
+.ph-zoom .mac-range { width: 92px; }
+/* app 内滑块：4px 轨道 + 17px 白钮 */
+.win-body .ph-zoom .mac-range { height: 4px; border-radius: 2px; }
+.win-body .ph-zoom .mac-range::-webkit-slider-thumb {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.06);
+}
+.win-body .ph-tools .mac-btn {
+  height: var(--ctl-h); padding: 0 10px; font-size: 12px; border-radius: 6px;
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+}
+.win-body .ph-tools .mac-btn svg { width: 13px; height: 13px; }
+
+/* ---------- 网格 ---------- */
+.ph-main { flex: 1; min-width: 0; overflow-y: auto; background: var(--app-content-bg); }
+.ph-grid {
+  display: grid;
+  gap: 4px;
+  padding: 8px 14px 16px;
+}
+.win-body .ph-grid .ph-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  background: rgba(0,0,0,.06);
+  box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08);
+  animation: phItemIn var(--dur-base) var(--ease-out) both;
+}
+html.dark-mode .win-body .ph-grid .ph-item { box-shadow: inset 0 0 0 .5px rgba(255,255,255,.08); }
+@keyframes phItemIn {
+  from { opacity: 0; transform: scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+.win-body .ph-grid .ph-item .ph-gen {
+  width: 100%; height: 100%;
+  transition: transform 260ms var(--ease-out);
+  will-change: transform;
+}
+/* 真实照片：网格里居中裁切填满 */
+.win-body .ph-grid .ph-item img.ph-gen {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+/* 灯箱里完整显示，不裁切 */
+.ph-lb-stage img.ph-gen {
+  object-fit: contain;
+  background: #000;
+  border-radius: 10px;
+}
+.win-body .ph-grid .ph-item:hover .ph-gen { transform: scale(1.02); }
+.win-body .ph-grid .ph-item:active .ph-gen { transform: scale(1.01); }
+.ph-item::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.10), transparent 36%, transparent 72%, rgba(0,0,0,.08));
+  opacity: 0; transition: opacity 120ms ease;
+  pointer-events: none;
+}
+.win-body .ph-grid .ph-item:hover::after { opacity: 1; }
+
+.win-body .ph-grid .ph-fav {
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  background: rgba(0,0,0,.38);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  opacity: 0; transform: scale(.9);
+  transition: opacity 120ms ease, transform 120ms ease, background-color 120ms ease;
+  cursor: pointer;
+}
+.win-body .ph-grid .ph-item:hover .ph-fav { opacity: 1; transform: none; }
+.win-body .ph-grid .ph-fav.on { opacity: 1; transform: none; }
+.win-body .ph-grid .ph-fav:hover { background: rgba(0,0,0,.58); }
+.win-body .ph-grid .ph-fav svg { width: 12px; height: 12px; }
+.win-body .ph-grid .ph-fav.on { color: #ff5f7e; }
+.win-body .ph-grid .ph-fav.on svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+
+.ph-empty {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 9px; padding: 64px 0; color: var(--label-2); font-size: 12px;
+}
+.ph-empty .big { color: var(--label-3); }
+.ph-empty .big svg { width: 30px; height: 30px; }
+
+/* ---------- 灯箱 / 查看器 ---------- */
+.ph-lb {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.78);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: phLbIn var(--dur-base) var(--ease-out) both;
+}
+.ph-lb.closing { animation: phLbOut var(--dur-fast) var(--ease-exit) both; }
+@keyframes phLbIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes phLbOut { to { opacity: 0; } }
+
+.ph-lb-stage {
+  position: relative;
+  width: min(72%, 660px);
+  height: min(76%, 620px);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 0 .5px rgba(255,255,255,.16);
+  animation: phLbPop var(--dur-base) var(--ease-spring) both;
+}
+@keyframes phLbPop {
+  from { opacity: 0; transform: scale(.96); }
+  to   { opacity: 1; transform: none; }
+}
+.ph-lb-stage .ph-gen { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.ph-lb-badge {
+  position: absolute; top: 10px; left: 10px;
+  padding: 2px 7px; border-radius: 6px;
+  font-size: 10.5px; color: rgba(255,255,255,.9);
+  background: rgba(0,0,0,.42);
+  backdrop-filter: none;
+  font-variant-numeric: tabular-nums;
+  z-index: 2;
+}
+.ph-lb-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 26px; height: 26px; border-radius: 50%; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.42); color: #fff; font-size: 12px; line-height: 1;
+  transition: background-color 120ms ease, transform 100ms ease;
+}
+.ph-lb-close:hover { background: rgba(0,0,0,.62); }
+.ph-lb-close:active { transform: scale(.92); }
+
+.ph-lb-prev, .ph-lb-next {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.42); color: #fff; font-size: 17px; line-height: 1;
+  transition: background-color 120ms ease, transform 100ms ease;
+}
+.ph-lb-prev { left: 10px; }
+.ph-lb-next { right: 10px; }
+.ph-lb-prev:hover, .ph-lb-next:hover {
+  background: rgba(0,0,0,.62);
+  transform: translateY(-50%) scale(1.04);
+}
+.ph-lb-prev:active, .ph-lb-next:active { transform: translateY(-50%) scale(.94); }
+
+.ph-lb-caption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; align-items: flex-end; gap: 10px;
+  padding: 30px 12px 10px;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,.66));
+  color: #fff;
+}
+.ph-lb-title { font-size: 12.5px; font-weight: 600; }
+.ph-lb-sub { font-size: 11px; opacity: .78; margin-top: 2px; }
+.ph-lb-fav {
+  margin-left: auto; flex: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.16); font-size: 13px;
+  transition: background-color 120ms ease, transform 100ms ease;
+}
+.ph-lb-fav:hover { background: rgba(255,255,255,.28); }
+.ph-lb-fav:active { transform: scale(.92); }
+.ph-lb-fav svg { width: 13px; height: 13px; }
+
+/* ---------- 侧栏（Finder 式：26 行 / 彩色实心图标 / 灰色留边选中） ---------- */
+.win-body .ph-side,
+.ph-side {
+  width: 200px; flex: none;
+  padding: 8px 6px 10px;
+  background: var(--app-sidebar-bg);
+  border-right: .5px solid var(--app-hairline);
+  overflow-y: auto;
+}
+.ph-side .sb-title {
+  font-size: 11px; font-weight: 600; color: var(--label-2);
+  padding: 10px 8px 2px;
+}
+.ph-side .sb-item {
+  min-height: 26px; height: 26px;
+  border-radius: 6px; padding: 0 8px; gap: 7px;
+  font-size: 13px; color: var(--label-1);
+  transition: background-color 120ms var(--ease-standard, ease);
+}
+/* 照片侧栏行高按本应用规格 26（共享 finder.css 的 24 全局值在此覆盖） */
+html .win-body .ph-side .sb-item { min-height: 26px; height: 26px; }
+.ph-side .sb-item:hover { background: rgba(0,0,0,.05); }
+.ph-side .sb-item.active { background: rgba(0,0,0,.10); font-weight: 500; }
+html.dark-mode .ph-side .sb-item:hover { background: rgba(255,255,255,.09); }
+html.dark-mode .ph-side .sb-item.active { background: rgba(255,255,255,.16); }
+.ph-side .sb-emoji {
+  width: 16px; height: 16px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.ph-side .sb-emoji svg { width: 16px; height: 16px; display: block; }
+.ph-side .ph-fav-count {
+  margin-left: auto; font-size: 10.5px; color: var(--label-2);
+  background: transparent; padding: 0;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,226 @@
+/* ===== apps/reminders.css — 提醒事项（AppKit 观感） =====
+   行高 32px、圆形勾选 14px、分组标题 11px、侧栏行 24px。 */
+
+/* ---------- 侧栏 ---------- */
+.rem-side {
+  width: 200px; flex: none;
+  background: var(--app-sidebar-bg);
+  border-right: .5px solid var(--app-hairline);
+  padding: 8px 6px 10px;
+}
+.rem-side .sb-title {
+  font-size: 11px; font-weight: 600; color: var(--label-2);
+  padding: 10px 8px 2px;
+}
+.rem-side .sb-item {
+  min-height: 24px; height: 24px;
+  border-radius: 6px; padding: 0 8px; gap: 7px;
+  font-size: 13px;
+  transition: background-color 120ms var(--ease-standard, ease);
+}
+.rem-side .sb-item:hover { background: rgba(0,0,0,.05); }
+.rem-side .sb-item.active { background: rgba(0,0,0,.10); font-weight: 500; }
+html.dark-mode .rem-side .sb-item:hover { background: rgba(255,255,255,.09); }
+html.dark-mode .rem-side .sb-item.active { background: rgba(255,255,255,.16); }
+.rem-side .sb-title .rem-new-list {
+  width: 18px; height: 18px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--label-2);
+  cursor: pointer; font-size: 14px; line-height: 1;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.rem-side .sb-title .rem-new-list:hover { background: rgba(0,0,0,.07); color: var(--label-1); }
+.rem-side .sb-title .rem-new-list svg { width: 14px; height: 14px; }
+html.dark-mode .rem-side .sb-title .rem-new-list:hover { background: rgba(255,255,255,.12); }
+.rem-side .rem-list-ico {
+  width: 16px; height: 16px; border-radius: 4px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+}
+.rem-side .rem-list-ico svg { width: 11px; height: 11px; }
+.rem-side .rem-count {
+  margin-left: auto; font-size: 11px; color: var(--label-2);
+  background: transparent; padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 主列表 ---------- */
+.rem-list {
+  flex: 1 1 auto; min-width: 0;
+  padding: 14px 22px 18px;
+  overflow-y: auto;
+  background: var(--app-content-bg);
+}
+
+/* 列表头 */
+.rem-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px; padding-bottom: 10px;
+  border-bottom: .5px solid var(--app-hairline);
+}
+.win-body .rem-list .rem-head { background: transparent; border-radius: 0; }
+html.dark-mode .rem-head { border-bottom-color: var(--app-hairline); }
+.rem-head-icon {
+  width: 26px; height: 26px; border-radius: 7px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+}
+.rem-head-icon svg { width: 16px; height: 16px; }
+.rem-head-main { min-width: 0; }
+.rem-head-title {
+  font-size: 20px; font-weight: 700; letter-spacing: -.02em;
+  color: var(--label-1); line-height: 1.2;
+}
+.rem-head-sub {
+  font-size: 11px; color: var(--label-2); margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.rem-head-more {
+  margin-left: auto; width: 26px; height: 26px; border-radius: 6px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--label-2); font-size: 16px; line-height: 1;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.rem-head-more:hover { background: rgba(0,0,0,.07); color: var(--label-1); }
+html.dark-mode .rem-head-more:hover { background: rgba(255,255,255,.12); }
+
+/* 新增行：纯文本输入（无边框） */
+.rem-add {
+  display: flex; align-items: center; gap: 9px;
+  height: 34px; padding: 0 6px;
+  margin-bottom: 2px;
+  background: transparent;
+  border-bottom: .5px solid var(--app-hairline);
+}
+.win-body .rem-list .rem-add { background: transparent; border-radius: 0; }
+.rem-add-plus {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--accent);
+  font-size: 15px; font-weight: 500; line-height: 1;
+  transition: background-color 120ms ease;
+}
+.rem-add-plus:hover { background: rgba(10,132,255,.12); }
+html.dark-mode .rem-add-plus:hover { background: rgba(10,132,255,.22); }
+html.dark-mode .rem-add-plus { background: transparent; }
+.win-body .rem-add .rem-add-input {
+  flex: 1; min-width: 0; height: 30px;
+  padding: 0 4px;
+  border: none; border-radius: 0;
+  background: transparent; box-shadow: none;
+  font-size: 13px; color: var(--label-1);
+  outline: none;
+}
+.win-body .rem-add .rem-add-input:focus {
+  border: none; box-shadow: none;
+  outline: none;
+}
+.win-body .rem-add .rem-add-input::placeholder { color: var(--label-3); }
+
+/* ---------- 提醒行：32px（行间不加满屏横线，靠行高与 hover 分层） ---------- */
+.win-body .rem-list .rem-item {
+  display: flex; align-items: center; gap: 9px;
+  height: 32px; min-height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  margin-bottom: 1px;
+  font-size: 13px; color: var(--label-1);
+  border-bottom: none;
+  transition: background-color 120ms ease;
+}
+.win-body .rem-list .rem-item:hover { background: var(--app-hover); }
+
+.rem-check {
+  width: 14px; height: 14px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border-radius: 50%;
+  transition: transform 100ms ease;
+}
+.rem-check:hover { transform: scale(1.12); }
+.rem-check:active { transform: scale(.9); }
+.rem-check svg { width: 14px; height: 14px; overflow: visible; display: block; }
+.rem-check .ring {
+  fill: none; stroke: rgba(0,0,0,.34); stroke-width: 1.45;
+  transition: stroke 120ms ease, fill 120ms ease;
+  transform-origin: 50% 50%;
+}
+html.dark-mode .rem-check .ring { stroke: rgba(255,255,255,.4); }
+.rem-check:hover .ring { stroke: var(--accent); }
+.rem-check.done .ring {
+  fill: var(--accent); stroke: var(--accent);
+  animation: remPop 200ms var(--ease-spring);
+}
+.rem-check .tick {
+  fill: none; stroke: #fff; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 18; stroke-dashoffset: 18;
+}
+.rem-check.done .tick { animation: remTick 240ms var(--ease-out) 20ms forwards; }
+@keyframes remTick { to { stroke-dashoffset: 0; } }
+@keyframes remPop {
+  0%   { transform: scale(.7); }
+  60%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.rem-text {
+  flex: 1; min-width: 0; line-height: 1.35;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: color 120ms ease;
+}
+.rem-item.done .rem-text {
+  color: var(--label-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(0,0,0,.35);
+}
+html.dark-mode .rem-item.done .rem-text { text-decoration-color: rgba(255,255,255,.38); }
+
+.rem-pri {
+  flex: none; font-size: 11px; font-weight: 800;
+  letter-spacing: -.8px; line-height: 1;
+}
+.rem-date {
+  flex: none; font-size: 10.5px; color: var(--label-2);
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rem-date.today { color: #ff3b30; font-weight: 500; background: transparent; }
+html.dark-mode .rem-date.today { background: transparent; }
+
+.rem-info {
+  flex: none; width: 18px; height: 18px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--label-2); opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+.rem-info svg { width: 13px; height: 13px; }
+.win-body .rem-list .rem-item:hover .rem-info { opacity: .75; }
+.rem-info:hover { opacity: 1 !important; background: rgba(0,0,0,.07); }
+html.dark-mode .rem-info:hover { background: rgba(255,255,255,.12); }
+
+/* 新增项入场 */
+.rem-item.is-new { animation: remNew 260ms var(--ease-out) both; }
+@keyframes remNew {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 空状态 */
+.rem-empty {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; padding: 40px 0 26px;
+  color: var(--label-2); font-size: 13px;
+}
+.rem-empty .big { color: var(--label-3); }
+.rem-empty .big svg { width: 30px; height: 30px; }
+
+/* 底部统计 */
+.rem-foot {
+  margin-top: 12px; padding-top: 10px;
+  border-top: .5px solid var(--app-hairline);
+  font-size: 11px; color: var(--label-2);
+  display: flex; gap: 14px; flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+html.dark-mode .rem-foot { border-top-color: var(--app-hairline); }

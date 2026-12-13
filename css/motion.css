@@ -1,0 +1,121 @@
+/* ============================================================
+   motion.css — 设计令牌 / 统一动效曲线 / 全局交互细节
+   （v2 打磨层，所有动画优先使用这里的令牌）
+   ============================================================ */
+
+:root {
+  /* ---- 时长（参考 Apple HIG / Designing Fluid Interfaces：
+       默认 UI 响应 0.3–0.4s；抽屉 0.3s；位移 0.4s；退场更快） ---- */
+  --dur-instant: 80ms;   /* 按下、颜色切换 */
+  --dur-fast: 120ms;     /* hover / 小控件 */
+  --dur-base: 240ms;     /* 菜单、弹层 */
+  --dur-slow: 380ms;     /* 窗口开合 */
+  --dur-slower: 520ms;   /* 最小化进 Dock 等大幅位移 */
+
+  /* ---- 曲线 ---- */
+  --ease-standard: cubic-bezier(.2,.8,.2,1);         /* 默认 */
+  --ease-out: cubic-bezier(.22,1,.36,1);             /* 入场，先快后慢 */
+  --ease-out-quart: cubic-bezier(.25,1,.5,1);        /* 小位移 / hover / 分段滑块 */
+  --ease-in-out: cubic-bezier(.4,0,.2,1);
+  --ease-spring: cubic-bezier(.32,.72,0,1);          /* 临界阻尼弹簧（无过冲） */
+  --ease-spring-bounce: cubic-bezier(.34,1.56,.64,1);/* 仅用于带惯性的动作（Dock 点击） */
+  --ease-exit: cubic-bezier(.4,0,1,1);               /* 退场 */
+
+  /* ---- 材质 ---- */
+  --radius-win: 11px;
+  --radius-pop: 13px;
+  --radius-ctl: 6px;
+  --shadow-win: 0 0 0 .5px rgba(0,0,0,.14), 0 3px 9px rgba(0,0,0,.12),
+                0 14px 36px rgba(0,0,0,.16), 0 32px 84px rgba(0,0,0,.22);
+  --shadow-win-inactive: 0 0 0 .5px rgba(0,0,0,.12), 0 3px 10px rgba(0,0,0,.10),
+                0 12px 30px rgba(0,0,0,.12);
+  --shadow-pop: 0 22px 56px rgba(0,0,0,.30), inset 0 .5px 0 rgba(255,255,255,.4);
+  --hairline: .5px solid rgba(0,0,0,.12);
+  --hairline-dark: .5px solid rgba(255,255,255,.12);
+
+  /* ---- 通用交互 ---- */
+  --hover-tint: rgba(0,0,0,.06);
+  --press-tint: rgba(0,0,0,.12);
+  --focus-ring: 0 0 0 3.5px rgba(10,132,255,.34), 0 0 0 .5px rgba(10,132,255,.55);
+}
+
+html.dark-mode {
+  --hover-tint: rgba(255,255,255,.09);
+  --press-tint: rgba(255,255,255,.16);
+}
+
+/* 键盘焦点环只针对可操作控件；搜索类"胶囊输入框"不显示外环（避免丑陋方框） */
+#spotlight-input:focus-visible,
+#launchpad-search:focus-visible,
+#lock-input:focus-visible,
+#siri-text-input:focus-visible,
+.sf-url:focus-visible,
+.st-search:focus-visible,
+.term-input:focus-visible,
+.lp-search:focus-visible,
+.search-input-bare:focus-visible {
+  box-shadow: none;
+}
+
+/* ---- 可选工具类 ---- */
+.u-pressable {
+  transition: transform var(--dur-instant) var(--ease-standard),
+              filter var(--dur-instant) var(--ease-standard),
+              background-color var(--dur-fast) var(--ease-standard);
+}
+.u-pressable:active { transform: scale(.96); }
+
+.u-lift {
+  transition: transform var(--dur-fast) var(--ease-standard),
+              box-shadow var(--dur-fast) var(--ease-standard);
+}
+.u-lift:hover { transform: translateY(-1px); }
+
+/* 入场工具类（配合 animation-delay 做错峰） */
+.u-fade-up { animation: uFadeUp var(--dur-base) var(--ease-out) both; }
+@keyframes uFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.u-pop-in { animation: uPopIn var(--dur-base) var(--ease-spring) both; }
+@keyframes uPopIn {
+  from { opacity: 0; transform: scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 拖动/缩放时关掉过渡，松手再恢复（由 JS 加 .no-anim） */
+.no-anim, .no-anim * { transition: none !important; }
+
+/* 全局细节：选中色、拖拽、图片 */
+::selection { background: rgba(10,132,255,.28); }
+img { -webkit-user-drag: none; user-select: none; }
+button, [role="button"], .mb-item, .menu-row, .dock-item, .st-item, .sb-item {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 滚动条：更贴近 macOS 的"细、悬浮、半透明" */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,.24); border-radius: 8px;
+  background-clip: padding-box; border: 2px solid transparent;
+  transition: background .2s;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,.42); border: 2px solid transparent; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner { background: transparent; }
+html.dark-mode ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.28); background-clip: padding-box; }
+html.dark-mode ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.45); background-clip: padding-box; }
+
+/* ---- 无障碍：尊重系统的"减弱动态效果" ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 1ms; --dur-fast: 1ms; --dur-base: 1ms;
+    --dur-slow: 1ms; --dur-slower: 1ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

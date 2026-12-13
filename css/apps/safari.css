@@ -1,0 +1,416 @@
+/* ===== apps/safari.css — Safari（细节还原版） =====
+   依据 _macos_qa/DETAIL-SPEC.md：
+   · 头部：标题栏 38 + 工具栏 46 = 84（≤86），同色无接缝
+   · 地址栏 24px 胶囊；标签条 26px；工具栏按钮 28px
+   · 起始页卡片 10px 圆角 + hover 抬升 2px；无多余边框/阴影
+   · 侧边栏：200px、分组标题 12/600、书签/阅读列表行高 28
+   共享层后加载，关键规则用 `html .win-body ...` 提升优先级。 */
+
+/* ---------- 窗口布局 ---------- */
+.win:has(.sf-toolbar) .win-body {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--app-content);
+}
+.win.inactive .sf-toolbar { opacity: .66; }
+.sf-content { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+
+/* ---------- 统一头部（与标题栏同材质，无接缝） ---------- */
+html .win-body .sf-toolbar {
+  height: 46px; flex: none; display: flex; align-items: center; gap: 7px;
+  padding: 0 10px; border-top: none;
+  border-bottom: .5px solid var(--app-hairline);
+  background: var(--app-toolbar-bg);
+}
+.sf-nav-group { display: flex; align-items: center; gap: 2px; flex: none; }
+.sf-nav-btn {
+  width: 28px; height: 28px; flex: none; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--label-1); cursor: pointer;
+  transition: background-color 120ms var(--ease-standard),
+              opacity 120ms var(--ease-standard);
+}
+.sf-nav-btn:hover { background: var(--side-hover, rgba(0, 0, 0, .05)); }
+.sf-nav-btn:active { background: var(--side-sel, rgba(0, 0, 0, .10)); }
+.sf-nav-btn.on { background: var(--side-sel, rgba(0, 0, 0, .10)); }
+.sf-nav-btn.disabled { opacity: .3; cursor: default; pointer-events: none; }
+.sf-nav-btn svg { display: block; }
+
+/* 地址栏胶囊（24px 高） */
+html .win-body .sf-url-wrap {
+  flex: 1; min-width: 130px; height: 24px; display: flex; align-items: center;
+  gap: 6px; padding: 0 9px; border-radius: 12px;
+  border: .5px solid transparent; background: rgba(0, 0, 0, .055);
+  color: var(--label-2);
+  transition: background-color 120ms var(--ease-standard),
+              border-color 120ms var(--ease-standard),
+              box-shadow 120ms var(--ease-standard);
+}
+html.dark-mode .win-body .sf-url-wrap { background: rgba(255, 255, 255, .10); }
+html .win-body .sf-url-wrap:hover { background: rgba(0, 0, 0, .08); }
+html.dark-mode .win-body .sf-url-wrap:hover { background: rgba(255, 255, 255, .14); }
+html .win-body .sf-url-wrap:focus-within {
+  background: var(--app-field-bg);
+  border-color: rgba(10, 132, 255, .65);
+  box-shadow: var(--focus-ring);
+}
+.sf-url-icon { flex: none; display: flex; align-items: center; opacity: .75; }
+.sf-url-icon svg { display: block; }
+html .win-body .sf-url {
+  flex: 1; min-width: 0; height: 100%; width: auto;
+  border: none; outline: none; background: transparent; box-shadow: none;
+  padding: 0; text-align: left; font-size: 13px; color: var(--label-1);
+}
+/* 空状态时占位文字居中（macOS Safari），有内容时左对齐 */
+html .win-body .sf-url:placeholder-shown { text-align: center; }
+html .win-body .sf-url:focus,
+html .win-body .sf-url:focus-visible {
+  border: none; background: transparent; box-shadow: none;
+}
+.sf-url::placeholder { color: var(--label-3); }
+.sf-url-star {
+  width: 20px; height: 20px; flex: none; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--label-2); cursor: pointer;
+  transition: background-color 120ms var(--ease-standard),
+              color 120ms var(--ease-standard);
+}
+.sf-url-star:hover { background: var(--side-hover, rgba(0, 0, 0, .05)); color: var(--label-1); }
+.sf-url-star:active { background: var(--side-sel, rgba(0, 0, 0, .10)); }
+.sf-url-star svg { display: block; }
+
+/* 标签条 / 标签胶囊（26px） */
+.sf-tabs {
+  display: flex; align-items: center; gap: 4px;
+  flex: 0 1 300px; min-width: 0; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none;
+}
+.sf-tabs::-webkit-scrollbar { display: none; }
+html .win-body .sf-tabs { background: transparent; }
+.sf-tab {
+  display: flex; align-items: center; gap: 6px; height: 26px; flex: 0 1 auto;
+  min-width: 74px; max-width: 178px; padding: 0 5px 0 9px;
+  border-radius: 7px; cursor: pointer; color: var(--label-1);
+  border: .5px solid transparent;
+  transition: background-color 120ms var(--ease-standard),
+              box-shadow 120ms var(--ease-standard),
+              border-color 120ms var(--ease-standard);
+}
+.sf-tab:hover { background: var(--side-hover, rgba(0, 0, 0, .05)); }
+html.dark-mode .sf-tab:hover { background: rgba(255, 255, 255, .07); }
+html .win-body .sf-tab.on {
+  background: var(--app-surface);
+  border-color: var(--app-hairline);
+  box-shadow: 0 .5px 1.5px rgba(0, 0, 0, .10);
+}
+.sf-tab-favicon {
+  width: 12px; height: 12px; border-radius: 3px; flex: none; background: #8e8e93;
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12);
+}
+.sf-tab-title {
+  flex: 1; min-width: 0; font-size: 12px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.sf-tab-close {
+  width: 15px; height: 15px; flex: none; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--label-2); opacity: 0;
+  transition: opacity 120ms var(--ease-standard),
+              background-color 120ms var(--ease-standard),
+              color 120ms var(--ease-standard);
+}
+.sf-tab:hover .sf-tab-close, .sf-tab.on .sf-tab-close { opacity: 1; }
+.sf-tab-close:hover { background: var(--side-sel, rgba(0, 0, 0, .10)); color: var(--label-1); }
+.sf-tab-close:active { background: rgba(0, 0, 0, .14); }
+.sf-tab-close svg { display: block; }
+
+/* ---------- 侧边栏（书签 / 阅读列表） ---------- */
+html .win-body .sf-side {
+  width: 200px; flex: none; min-height: 0; overflow-y: auto;
+  padding: 8px 6px 12px;
+  background: var(--app-sidebar);
+  border-right: .5px solid var(--app-hairline);
+}
+.sf-side-title {
+  font-size: 12px; font-weight: 600; letter-spacing: .01em;
+  color: var(--label-2); padding: 10px 8px 2px;
+}
+.sf-side-list { display: flex; flex-direction: column; }
+.sf-side-row {
+  display: flex; align-items: center; gap: 7px;
+  height: 28px; min-height: 28px; padding: 0 8px;
+  border-radius: 6px; font-size: 13px; color: var(--label-1);
+  cursor: pointer; white-space: nowrap; overflow: hidden;
+  transition: background-color 120ms var(--ease-standard);
+}
+.sf-side-row:hover { background: var(--side-hover, rgba(0, 0, 0, .05)); }
+.sf-side-row:active { background: var(--side-sel, rgba(0, 0, 0, .10)); }
+.sf-side-row .sf-side-ico {
+  width: 16px; height: 16px; border-radius: 4px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 9px; font-weight: 700;
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .10);
+}
+.sf-side-row .sf-side-ico.muted {
+  background: rgba(0, 0, 0, .07); color: var(--label-2);
+  box-shadow: none;
+}
+html.dark-mode .sf-side-row .sf-side-ico.muted { background: rgba(255, 255, 255, .12); }
+.sf-side-row .sf-side-ico svg { display: block; }
+.sf-side-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sf-side-row-meta { flex: none; font-size: 11px; color: var(--label-3); font-variant-numeric: tabular-nums; }
+.sf-side-empty {
+  padding: 4px 8px 10px; font-size: 11px; color: var(--label-3); line-height: 1.5;
+}
+
+/* ---------- 页面 ---------- */
+html .win-body .sf-page {
+  flex: 1; min-width: 0; min-height: 0; overflow-y: auto;
+  padding: 22px 28px 30px; background: var(--app-content);
+}
+
+/* 起始页 */
+.sf-start-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; margin-bottom: 14px;
+}
+.sf-start-title {
+  font-size: 20px; font-weight: 700; letter-spacing: -.2px;
+  color: var(--label-1); line-height: 1.2;
+}
+.sf-start-sub { font-size: 11px; color: var(--label-2); }
+.sf-start-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+html .win-body .sf-start-tile {
+  height: 92px; border-radius: 10px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; font-size: 12px; color: var(--label-1);
+  border: .5px solid transparent;
+  background: rgba(0, 0, 0, .045);
+  box-shadow: none;
+  transition: transform 140ms var(--ease-standard),
+              background-color 120ms var(--ease-standard),
+              box-shadow 140ms var(--ease-standard);
+}
+html.dark-mode .win-body .sf-start-tile { background: rgba(255, 255, 255, .07); }
+html .win-body .sf-start-tile:hover {
+  background: rgba(0, 0, 0, .07);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+}
+html.dark-mode .win-body .sf-start-tile:hover { background: rgba(255, 255, 255, .11); }
+html .win-body .sf-start-tile:active { transform: scale(.98); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  html .win-body .sf-start-tile:hover, html .win-body .sf-start-tile:active { transform: none; }
+}
+.sf-tile-ico {
+  width: 44px; height: 44px; border-radius: 10px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; font-weight: 600; line-height: 1;
+  position: relative; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -6px 12px rgba(0, 0, 0, .12),
+              0 1px 3px rgba(0, 0, 0, .16);
+}
+.sf-tile-ico::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 58%);
+}
+.sf-tile-name {
+  font-size: 11px; color: var(--label-1); text-align: center;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 隐私报告卡片 */
+html .win-body .sf-privacy {
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 22px; padding: 14px 16px; border-radius: 10px;
+  background: var(--app-surface-alt); border: .5px solid var(--app-hairline);
+  box-shadow: none;
+}
+.sf-privacy-ico {
+  width: 40px; height: 40px; border-radius: 9px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, #6e6bf0, #b055e0); color: #fff;
+  box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .35);
+}
+.sf-privacy-ico svg { width: 22px; height: 22px; display: block; }
+.sf-privacy-title {
+  font-size: 14px; font-weight: 600; color: var(--label-1); margin-bottom: 3px;
+}
+.sf-privacy-text { font-size: 12px; color: var(--label-2); line-height: 1.55; }
+
+/* 搜索结果 */
+.sf-search-meta { font-size: 11px; color: var(--label-2); margin-bottom: 10px; }
+.sf-result {
+  padding: 12px 14px; margin: 0 -14px 2px; border-radius: 8px; cursor: pointer;
+  transition: background-color 120ms var(--ease-standard);
+}
+.sf-result:hover { background: var(--side-hover, rgba(0, 0, 0, .05)); }
+.sf-result:active { background: var(--side-sel, rgba(0, 0, 0, .10)); }
+.sf-result-url { font-size: 11px; color: #0b8a4b; margin-bottom: 3px; }
+html.dark-mode .sf-result-url { color: #4ad08a; }
+.sf-result-title {
+  font-size: 15px; font-weight: 400; color: #1a0dab;
+  margin-bottom: 4px; line-height: 1.4;
+}
+html.dark-mode .sf-result-title { color: #8ab8ff; }
+.sf-result-desc { font-size: 12px; color: var(--label-2); line-height: 1.6; }
+
+/* 模拟网页 */
+html .win-body .sf-site {
+  padding: 22px 26px; border-radius: 10px; min-height: 280px;
+  background: var(--app-surface); border: .5px solid var(--app-hairline);
+  box-shadow: none;
+}
+.sf-site-url {
+  font-size: 11px; color: var(--label-2); margin-bottom: 10px;
+  word-break: break-all;
+}
+.sf-site-title {
+  font-size: 22px; font-weight: 700; letter-spacing: -.2px;
+  color: var(--label-1); margin-bottom: 12px; line-height: 1.25;
+}
+.sf-site-body { font-size: 13px; color: var(--label-1); line-height: 1.8; }
+.sf-site-body p + p { margin-top: 12px; }
+.sf-code {
+  background: rgba(0, 0, 0, .06); padding: 2px 6px; border-radius: 4px;
+  font-size: 12px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  word-break: break-all;
+}
+html.dark-mode .sf-code { background: rgba(255, 255, 255, .10); }
+
+/* ---------- 细节覆盖层：压过 liquid-glass/app-solid 的玻璃材质与阴影 ----------
+   Safari 头部与标题栏同色、侧栏实心、标签/卡片无多余阴影。 */
+html body .win-body .sf-toolbar,
+html.dark-mode body .win-body .sf-toolbar {
+  background: var(--app-toolbar-bg);
+  border-bottom: .5px solid var(--app-hairline);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html body .win-body .sf-side,
+html.dark-mode body .win-body .sf-side {
+  background: var(--app-sidebar);
+  border-right: .5px solid var(--app-hairline);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html body .win-body .sf-url-wrap,
+html.dark-mode body .win-body .sf-url-wrap { box-shadow: none; }
+html body .win-body .sf-url-wrap:focus-within,
+html.dark-mode body .win-body .sf-url-wrap:focus-within {
+  border-color: rgba(10, 132, 255, .65);
+  box-shadow: var(--focus-ring);
+}
+html body .win-body .sf-tab.on,
+html.dark-mode body .win-body .sf-tab.on {
+  background: var(--app-surface);
+  border-color: var(--app-hairline);
+  box-shadow: 0 .5px 1.5px rgba(0, 0, 0, .10);
+}
+html.dark-mode body .win-body .sf-tab.on { box-shadow: 0 .5px 1.5px rgba(0, 0, 0, .38); }
+html body .win-body .sf-privacy,
+html.dark-mode body .win-body .sf-privacy {
+  background: var(--app-surface-alt);
+  box-shadow: none;
+}
+html body .win-body .sf-site,
+html.dark-mode body .win-body .sf-site {
+  background: var(--app-surface);
+  box-shadow: none;
+}
+html.dark-mode body .win-body .sf-start-tile { box-shadow: none; }
+html.dark-mode body .win-body .sf-start-tile:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .38);
+}
+html body .win-body .sf-start-tile,
+html.dark-mode body .win-body .sf-start-tile {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- ��ʵ��ҳ��iframe�� ---------- */
+.sf-page-web {
+  padding: 0 !important;
+  overflow: hidden !important;
+  display: flex;
+}
+.sf-web {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  background: #fff;
+}
+.sf-frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #fff;
+  transition: opacity 140ms ease;
+}
+.sf-web.loading .sf-frame { opacity: .35; }
+.sf-loading {
+  position: absolute; inset: 0; z-index: 2;
+  display: none; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.sf-web.loading .sf-loading { display: flex; }
+.sf-spinner {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2.5px solid rgba(0, 0, 0, .14);
+  border-top-color: #0a84ff;
+  animation: sfSpin .8s linear infinite;
+}
+html.dark-mode .sf-spinner { border-color: rgba(255, 255, 255, .18); border-top-color: #4fa3ff; }
+@keyframes sfSpin { to { transform: rotate(360deg); } }
+
+.sf-hint {
+  position: absolute; z-index: 3; left: 50%; top: 40%;
+  transform: translate(-50%, -50%);
+  width: min(430px, 82%);
+  padding: 22px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  border: .5px solid rgba(0, 0, 0, .1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .22);
+  text-align: center;
+  color: var(--label-1);
+}
+html.dark-mode .sf-hint {
+  background: rgba(38, 38, 42, .92);
+  border-color: rgba(255, 255, 255, .14);
+  color: var(--label-1);
+}
+.sf-hint-title { font-size: 14px; font-weight: 600; }
+.sf-hint-sub { font-size: 12px; color: var(--label-2); margin: 7px 0 14px; line-height: 1.5; }
+
+/* ��ֹǶ���վ����ʾ */
+.sf-blocked {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 40px 24px; text-align: center;
+  background: var(--app-content);
+  color: var(--label-1);
+}
+.sf-blocked-ico { width: 56px; height: 56px; opacity: .5; margin-bottom: 6px; }
+.sf-blocked-ico svg { width: 100%; height: 100%; }
+.sf-blocked-title { font-size: 16px; font-weight: 600; }
+.sf-blocked-sub { font-size: 12.5px; color: var(--label-2); max-width: 430px; line-height: 1.55; }
+.sf-blocked-url {
+  font-size: 11.5px; color: var(--label-3);
+  background: rgba(0, 0, 0, .05); padding: 4px 10px; border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin: 4px 0 12px;
+}
+html.dark-mode .sf-blocked-url { background: rgba(255, 255, 255, .08); }
+.sf-blocked-actions { display: flex; gap: 8px; }

@@ -1,0 +1,248 @@
+/* ===== apps/notes.css — 备忘录（AppKit 观感） =====
+   列表行 44px（标题 + 摘要 + 日期）、侧栏行 26px、正文 15px/1.7、
+   选中整行 accent 实色 + 白字（窗口失焦变灰）。 */
+
+.nt-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.nt-wrap .app-split { flex: 1 1 auto; min-height: 0; height: auto; }
+
+/* ---------- 工具栏（38–42px，图标按钮） ---------- */
+.nt-toolbar {
+  height: 40px; flex: none;
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 12px;
+  background: var(--app-toolbar-bg);
+  border-bottom: .5px solid var(--app-hairline);
+}
+html.dark-mode .nt-toolbar {
+  background: var(--app-toolbar-bg);
+  border-bottom-color: var(--app-hairline);
+}
+.nt-toolbar .nt-tool-btn {
+  width: 26px; height: 26px; padding: 0;
+  border-radius: 6px; border: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--label-1);
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.nt-toolbar .nt-tool-btn:hover { background: rgba(0,0,0,.07); }
+.nt-toolbar .nt-tool-btn:active { background: rgba(0,0,0,.13); }
+.nt-toolbar .nt-tool-btn svg { width: 16px; height: 16px; }
+html.dark-mode .nt-toolbar .nt-tool-btn:hover { background: rgba(255,255,255,.12); }
+html.dark-mode .nt-toolbar .nt-tool-btn:active { background: rgba(255,255,255,.2); }
+.nt-toolbar .nt-tool-btn.on { color: var(--accent); }
+.nt-toolbar-meta {
+  margin-left: auto; font-size: 11px; color: var(--label-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 文件夹侧栏（Finder 式：26 行 / 彩色实心图标 / 灰色留边选中） ---------- */
+.nt-side {
+  width: 200px; flex: none;
+  background: var(--app-sidebar-bg);
+  border-right: .5px solid var(--app-hairline);
+  overflow-y: auto; padding: 8px 6px 10px;
+}
+.nt-side .sb-title {
+  font-size: 11px; font-weight: 600; color: var(--label-2);
+  padding: 10px 8px 2px;
+}
+.nt-side .sb-title-gap { margin-top: 8px; }
+.nt-side .sb-item {
+  min-height: 26px; height: 26px;
+  border-radius: 6px; padding: 0 8px; gap: 7px;
+  font-size: 13px; color: var(--label-1);
+  transition: background-color 120ms var(--ease-standard, ease);
+}
+.nt-side .sb-item:hover { background: rgba(0,0,0,.05); }
+.nt-side .sb-item.active { background: rgba(0,0,0,.10); font-weight: 500; }
+.nt-side .nt-folder-ico {
+  width: 16px; height: 16px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.nt-side .nt-folder-ico svg { width: 16px; height: 16px; display: block; }
+.nt-side .sb-label {
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nt-side .sb-count {
+  font-size: 11px; color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+.nt-side .nt-tag-dot {
+  display: block; width: 9px; height: 9px; margin: 0 auto; border-radius: 50%;
+}
+html.dark-mode .nt-side .sb-item:hover { background: rgba(255,255,255,.09); }
+html.dark-mode .nt-side .sb-item.active { background: rgba(255,255,255,.16); }
+
+/* ---------- 笔记列表 ---------- */
+.nt-list {
+  width: 264px; flex: none; min-width: 0;
+  display: flex; flex-direction: column;
+  background: var(--app-content-bg);
+  border-right: .5px solid var(--app-hairline);
+  overflow: hidden;
+}
+.win-body .nt-wrap .nt-list { background: var(--app-content-bg); }
+html.dark-mode .nt-list { border-right-color: var(--app-hairline); }
+
+.nt-search-wrap { padding: 8px 10px 6px; flex: none; }
+.win-body .nt-list .nt-search {
+  width: 100%; height: 22px; padding: 0 8px;
+  border-radius: 5px;
+  border: .5px solid var(--app-hairline-strong);
+  background: var(--app-field-bg);
+  color: var(--label-1); font-size: 12px;
+  box-shadow: inset 0 .5px 1.5px rgba(0,0,0,.05);
+}
+.win-body .nt-list .nt-search:focus {
+  border-color: rgba(10,132,255,.65);
+  box-shadow: 0 0 0 3px rgba(10,132,255,.28);
+}
+
+.nt-list-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 6px 10px; }
+.nt-group {
+  font-size: 11px; font-weight: 600; color: var(--label-2);
+  padding: 6px 8px 4px;
+}
+
+/* 列表行：44px，两行（标题 / 摘要 + 右侧日期） */
+.win-body .nt-list .nt-item {
+  position: relative;
+  height: 44px; min-height: 44px;
+  padding: 5px 10px;
+  margin-bottom: 1px;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 120ms ease;
+}
+.win-body .nt-list .nt-item:hover { background: var(--app-hover); }
+.nt-item-head { display: flex; align-items: center; gap: 5px; }
+.nt-item-title {
+  flex: 1; min-width: 0;
+  font-size: 13px; font-weight: 600; line-height: 17px;
+  color: var(--label-1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nt-pin { flex: none; color: var(--label-2); display: flex; align-items: center; }
+.nt-pin svg { width: 10px; height: 10px; }
+.nt-item-prev {
+  font-size: 11px; line-height: 15px; color: var(--label-2);
+  padding-right: 74px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nt-item-date {
+  position: absolute; right: 10px; bottom: 5px;
+  font-size: 10px; line-height: 13px; color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+  max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nt-empty-list {
+  padding: 26px 12px; text-align: center;
+  color: var(--label-2); font-size: 12px; line-height: 1.6;
+}
+
+/* 选中：整行 accent 实色 + 白字 */
+.win-body .nt-list .nt-item.is-sel { background: var(--sel-bg); box-shadow: none; }
+.win-body .nt-list .nt-item.is-sel:hover { background: var(--sel-bg); }
+.win-body .nt-list .nt-item.is-sel .nt-item-title { color: #fff; }
+.win-body .nt-list .nt-item.is-sel .nt-item-prev { color: rgba(255,255,255,.82); }
+.win-body .nt-list .nt-item.is-sel .nt-item-date { color: rgba(255,255,255,.72); }
+/* 窗口失焦：选中态变灰 */
+.win.inactive .win-body .nt-list .nt-item.is-sel,
+.win.inactive .win-body .nt-list .nt-item.is-sel:hover { background: rgba(120,120,128,.28); }
+.win.inactive .win-body .nt-list .nt-item.is-sel .nt-item-title { color: var(--label-1); }
+.win.inactive .win-body .nt-list .nt-item.is-sel .nt-item-prev,
+.win.inactive .win-body .nt-list .nt-item.is-sel .nt-item-date { color: var(--label-2); }
+
+/* ---------- 编辑器 ---------- */
+.nt-editor {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-direction: column;
+  overflow: hidden; background: var(--app-content-bg);
+}
+.nt-editor-inner {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  animation: ntEditorIn var(--dur-base) var(--ease-out) both;
+}
+.nt-editor-inner.no-anim { animation: none; }
+@keyframes ntEditorIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.nt-editor-head { flex: none; padding: 14px 24px 6px; display: flex; align-items: flex-start; }
+.win-body .nt-editor .nt-editor-head { background: var(--app-content-bg); }
+.win-body .nt-editor-head .nt-title-input {
+  flex: 1; min-width: 0; width: 100%;
+  height: auto; padding: 0;
+  border: none; border-radius: 0;
+  background: transparent; box-shadow: none;
+  font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25;
+  color: var(--label-1);
+}
+.win-body .nt-editor-head .nt-title-input::placeholder { color: var(--label-3); }
+.win-body .nt-editor-head .nt-title-input:focus { border: none; box-shadow: none; }
+
+.nt-editor-meta {
+  flex: none; padding: 0 24px 8px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--label-2);
+  border-bottom: .5px solid var(--app-hairline);
+  font-variant-numeric: tabular-nums;
+}
+.win-body .nt-editor .nt-editor-meta { background: var(--app-content-bg); }
+.nt-editor-meta .dot { opacity: .5; }
+
+.nt-fmtbar {
+  flex: none; display: flex; align-items: center; gap: 5px;
+  padding: 8px 24px 6px;
+}
+.win-body .nt-editor .nt-fmtbar { background: var(--app-content-bg); border-bottom: .5px solid var(--app-hairline); }
+.win-body .nt-fmtbar .win-tool-btn {
+  height: 24px; padding: 0 8px;
+  border-radius: 5px;
+  border: .5px solid var(--app-hairline-strong);
+  background: linear-gradient(180deg, #fff, #f2f2f4);
+  color: var(--label-1);
+  font-size: 12px; font-weight: 400;
+  display: inline-flex; align-items: center; gap: 5px;
+  box-shadow: 0 .5px 1px rgba(0,0,0,.06);
+  transition: background .12s ease;
+}
+.win-body .nt-fmtbar .win-tool-btn:hover { background: linear-gradient(180deg, #fff, #ececef); }
+.win-body .nt-fmtbar .win-tool-btn:active { background: linear-gradient(180deg,#ededf0,#e3e3e7); }
+.win-body .nt-fmtbar .win-tool-btn svg { width: 13px; height: 13px; }
+html.dark-mode .win-body .nt-fmtbar .win-tool-btn {
+  background: linear-gradient(180deg, #55555a, #49494e);
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 .5px 1px rgba(0,0,0,.4), inset 0 .5px 0 rgba(255,255,255,.14);
+}
+html.dark-mode .win-body .nt-fmtbar .win-tool-btn:hover { background: linear-gradient(180deg, #5e5e63, #515156); }
+.win-body .nt-fmtbar .win-tool-btn.on { color: var(--accent); }
+.win-body .nt-fmtbar .win-tool-btn.on svg { color: var(--accent); }
+.nt-fmtbar .spacer { flex: 1; }
+
+.win-body .nt-editor .nt-body {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  height: auto; margin: 0;
+  border: none; border-radius: 0;
+  background: transparent; box-shadow: none;
+  padding: 6px 24px 24px;
+  font-size: 15px; line-height: 1.7;
+  color: var(--label-1);
+  resize: none; outline: none;
+}
+.win-body .nt-editor .nt-body:focus { border: none; box-shadow: none; }
+.win-body .nt-editor .nt-body::placeholder { color: var(--label-3); }
+
+.nt-empty-editor {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+  color: var(--label-2); font-size: 13px;
+}
+.nt-empty-editor .big { font-size: 30px; opacity: .5; }

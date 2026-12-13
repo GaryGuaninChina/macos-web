@@ -1,0 +1,8 @@
+﻿/* ===== apps.css — 应用间共享的工具类 / 布局（各应用样式见 css/apps/） ===== */
+
+/* ---- 通用空状态/文本 ---- */
+.pane { padding: 24px 28px; color: var(--text-main); }
+.pane h2 { font-size: 17px; margin-bottom: 9px; }
+.pane p { font-size: 13px; color: var(--text-sec); line-height: 1.7; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.row-flex { display: flex; align-items: center; gap: 10px; }

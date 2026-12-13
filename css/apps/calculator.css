@@ -1,0 +1,115 @@
+/* ===== apps/calculator.css — 计算器（macOS 深色面板） ===== */
+
+.calc-wrap {
+  display: flex; flex-direction: column;
+  height: 100%; min-height: 0;
+  background: #1c1c1e;
+}
+.win-body .calc-wrap { background: #1c1c1e; }
+
+/* ---------- 显示区 ---------- */
+.calc-display {
+  flex: 0 0 auto;
+  height: 24%; min-height: 76px; max-height: 116px;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end;
+  padding: 8px 20px 4px;
+  overflow: hidden;
+}
+.calc-expr {
+  height: 16px; line-height: 16px;
+  max-width: 100%;
+  font-size: 12px; font-weight: 400;
+  color: rgba(255,255,255,.42);
+  font-variant-numeric: tabular-nums; letter-spacing: .2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.calc-value {
+  max-width: 100%;
+  font-size: var(--calc-fs, 52px);
+  font-weight: 300; line-height: 1.05;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis;
+  transition: font-size 120ms ease;
+}
+.calc-value.error { color: #ff6b6b; font-weight: 400; }
+
+/* ---------- 模式切换（深色小分段） ---------- */
+.calc-modebar {
+  flex: none; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 12px 2px;
+}
+.win-body .calc-wrap .mac-seg {
+  height: 22px; padding: 2px; border-radius: 6px;
+  background: rgba(255,255,255,.10);
+  box-shadow: inset 0 .5px 1.5px rgba(0,0,0,.4);
+}
+.win-body .calc-wrap .mac-seg button {
+  height: 18px; min-width: 30px; padding: 0 9px;
+  border-radius: 4px; font-size: 11px;
+  color: rgba(255,255,255,.65);
+}
+.win-body .calc-wrap .mac-seg button:hover { background: rgba(255,255,255,.08); }
+.win-body .calc-wrap .mac-seg button.on {
+  background: rgba(255,255,255,.22); color: #fff; font-weight: 500;
+  box-shadow: 0 .5px 1px rgba(0,0,0,.4);
+}
+
+/* ---------- 键盘 ---------- */
+.calc-grid {
+  flex: 1 1 auto; min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, var(--btn, 56px));
+  justify-content: center; align-content: center;
+  gap: 7px;
+  padding: 0 12px 8px;
+}
+.calc-btn {
+  width: var(--btn, 56px); height: var(--btn, 56px);
+  border-radius: 24px;
+  font-size: 22px; font-weight: 400;
+  color: #fff;
+  background: linear-gradient(180deg, #6c6c71 0%, #56565b 100%);
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+  box-shadow:
+    inset 0 .5px 0 rgba(255,255,255,.18),
+    0 .5px 1.5px rgba(0,0,0,.3);
+  transition: transform 90ms ease, filter 120ms ease, background-color 120ms ease;
+}
+.calc-btn:hover { filter: brightness(1.08); }
+.calc-btn:active { transform: scale(.94); filter: brightness(.92); }
+.calc-btn.fn {
+  background: linear-gradient(180deg, #58585d 0%, #46464a 100%);
+  font-size: 19px;
+}
+.calc-btn.op {
+  background: linear-gradient(180deg, #ffb340 0%, #ff9f0a 100%);
+  font-size: 24px;
+}
+.calc-btn.op:hover { filter: brightness(1.06); }
+/* 选中的运算符：白底橙字 */
+.calc-btn.op.hold {
+  background: #fff; color: #ff9f0a;
+  box-shadow: 0 0 0 1.5px rgba(255,159,10,.55), inset 0 .5px 0 #fff;
+}
+.calc-btn.zero { grid-column: span 2; width: 100%; border-radius: 24px; }
+
+/* 科学键盘：6 列小键 */
+.calc-grid.sci {
+  flex: none;
+  grid-template-columns: repeat(6, var(--btn-sci, 40px));
+  gap: 6px;
+  padding: 2px 12px 0;
+  align-content: center;
+}
+.calc-grid.sci .calc-btn {
+  width: var(--btn-sci, 40px); height: var(--btn-sci, 40px);
+  border-radius: 20px;
+  font-size: 13px;
+}
+.calc-grid.sci .calc-btn.op { font-size: 15px; }

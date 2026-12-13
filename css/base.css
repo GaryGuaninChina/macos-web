@@ -1,0 +1,595 @@
+/* ===== base.css — 全局 / 启动 / 锁屏 / 通用控件 / Toast ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --accent: #0a84ff;
+  --menubar-h: 28px;
+  --glass-bg: rgba(255,255,255,.62);
+  --glass-border: rgba(255,255,255,.5);
+  --glass-blur: saturate(180%) blur(28px);
+  --text-main: rgba(0,0,0,.85);
+  --text-sec: rgba(0,0,0,.5);
+  --win-bg: #f5f5f7;
+  --sidebar-bg: rgba(238,238,242,.82);
+  --radius: 11px;
+}
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "PingFang SC", "Helvetica Neue", "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none; cursor: default;
+  background: #000;
+}
+input, textarea { user-select: text; font-family: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+.hidden { display: none !important; }
+
+/* ============================================================
+   启动画面
+   ============================================================ */
+#boot-screen {
+  position: fixed; inset: 0; z-index: 9999; background: #000;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .72s var(--ease-out, cubic-bezier(.22,1,.36,1)),
+              filter .72s var(--ease-out, cubic-bezier(.22,1,.36,1)),
+              transform .72s var(--ease-out, cubic-bezier(.22,1,.36,1));
+}
+/* 极淡的中心光晕，避免纯黑平板 */
+#boot-screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(62% 48% at 50% 46%, rgba(120,140,180,.10), transparent 72%);
+}
+#boot-screen.fade {
+  opacity: 0; filter: blur(7px); transform: scale(1.012);
+  pointer-events: none;
+}
+.boot-inner {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 62px;
+}
+.boot-logo {
+  animation: bootPulse 3.4s var(--ease-in-out, ease-in-out) infinite;
+  filter: drop-shadow(0 4px 26px rgba(255,255,255,.16));
+}
+/* 更克制的呼吸：只在 .94 ~ 1 之间，无缩放抖动 */
+@keyframes bootPulse { 0%, 100% { opacity: .93; } 50% { opacity: 1; } }
+.boot-bar {
+  position: relative; width: 236px; height: 4px; border-radius: 2px;
+  background: rgba(255,255,255,.15);
+  box-shadow: inset 0 .5px 1px rgba(0,0,0,.55), 0 0 0 .5px rgba(255,255,255,.07);
+  overflow: hidden;
+}
+.boot-fill {
+  position: relative; width: 0%; height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,.78), #fff 55%, #fff);
+  box-shadow: 0 0 6px rgba(255,255,255,.7), 0 0 16px rgba(255,255,255,.3);
+  /* 平滑 JS 每 180ms 一次的离散 width 步进，视觉上连续缓动 */
+  transition: width .42s var(--ease-out, cubic-bezier(.22,1,.36,1));
+}
+.boot-fill::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent);
+  transform: translateX(-100%);
+  animation: bootSheen 2.1s var(--ease-in-out, ease-in-out) infinite;
+}
+@keyframes bootSheen {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(240%); }
+}
+
+/* ============================================================
+   锁屏 / 登录
+   ============================================================ */
+#lock-screen {
+  position: fixed; inset: 0; z-index: 9000; overflow: hidden;
+  background-color: #0a0e1a;
+  background-size: cover; background-position: center;
+  color: #fff;
+  transition: opacity .58s var(--ease-out, cubic-bezier(.22,1,.36,1)),
+              transform .72s var(--ease-out, cubic-bezier(.22,1,.36,1));
+}
+/* 层次 1：把锁屏壁纸自身复制一份做高斯模糊（用 filter 而非 backdrop-filter：
+   渲染稳定、解锁淡出不再依赖背景采样，性能也更好） */
+#lock-screen::before {
+  content: ""; position: absolute; inset: -60px;
+  background-image: inherit;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #0a0e1a;
+  filter: blur(26px) saturate(125%) brightness(.82);
+  transform: scale(1.03);
+}
+/* 层次 2：暗化底色 + 顶部压暗 + 底部暗角 + 中心轻微提亮，让文字始终可读 */
+#lock-screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-color: rgba(10,14,26,.34);
+  background-image:
+    radial-gradient(120% 66% at 50% 0%, rgba(0,0,0,.30), transparent 62%),
+    radial-gradient(100% 78% at 50% 108%, rgba(0,0,0,.34), transparent 62%),
+    radial-gradient(126% 116% at 50% 46%, transparent 44%, rgba(0,0,0,.28) 100%);
+  transform-origin: 50% 46%;
+  animation: lockDrift 30s var(--ease-in-out, ease-in-out) infinite alternate;
+}
+/* 极缓慢的呼吸只作用在纯渐变层，避免整屏重绘 */
+@keyframes lockDrift {
+  from { transform: scale(1.005); }
+  to   { transform: scale(1.06); }
+}
+html.dark-mode #lock-screen::before { filter: blur(26px) saturate(120%) brightness(.72); }
+html.dark-mode #lock-screen::after { background-color: rgba(6,8,16,.44); }
+
+/* 解锁：淡出 + 微缩放 + 内容模糊（parent 上不用 filter，避免破坏 backdrop-filter） */
+#lock-screen.unlock {
+  opacity: 0; transform: scale(1.045); pointer-events: none;
+}
+.lock-top .lock-date, .lock-top .lock-time,
+.lock-user > *, .lock-bottom .lock-btn {
+  transition: filter .55s var(--ease-out, cubic-bezier(.22,1,.36,1)),
+              opacity .55s var(--ease-out, cubic-bezier(.22,1,.36,1)),
+              transform .55s var(--ease-out, cubic-bezier(.22,1,.36,1));
+}
+#lock-screen.unlock .lock-top .lock-date,
+#lock-screen.unlock .lock-top .lock-time {
+  filter: blur(9px); opacity: 0; transform: translateY(-6px);
+}
+#lock-screen.unlock .lock-user > * { filter: blur(10px); opacity: 0; }
+#lock-screen.unlock .lock-bottom .lock-btn {
+  filter: blur(6px); opacity: 0; transform: translateY(6px);
+}
+
+/* --- 顶部时钟 --- */
+.lock-top {
+  position: absolute; top: 6.5vh; left: 0; right: 0; z-index: 2;
+  text-align: center; pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0,0,0,.2), 0 12px 48px rgba(0,0,0,.28);
+}
+.lock-date {
+  font-size: 15px; font-weight: 600; letter-spacing: .07em;
+  opacity: .84; font-variant-numeric: tabular-nums;
+}
+.lock-time {
+  margin-top: 2px;
+  font-size: clamp(84px, 9vw, 116px);
+  font-weight: 300; letter-spacing: -.028em; line-height: .98;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 34px rgba(0,0,0,.22);
+}
+
+/* --- 用户区（约 63% 高度，头像落在 55~58% 处） --- */
+.lock-user {
+  position: absolute; left: 50%; top: 63%;
+  transform: translate(-50%, -50%);
+  z-index: 2; width: min(360px, 86vw);
+  display: flex; flex-direction: column; align-items: center; gap: 13px;
+}
+.lock-avatar {
+  width: 84px; height: 84px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  /* 中性乳白玻璃：降低饱和度，避免壁纸粉色透上来 */
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255,255,255,.4), rgba(255,255,255,.18) 58%, rgba(255,255,255,.11));
+  border: 1px solid rgba(255,255,255,.46);
+  backdrop-filter: blur(20px) saturate(45%) brightness(1.12);
+  -webkit-backdrop-filter: blur(20px) saturate(45%) brightness(1.12);
+  box-shadow:
+    0 12px 34px rgba(0,0,0,.26),
+    0 0 0 4px rgba(255,255,255,.07),
+    inset 0 1px 0 rgba(255,255,255,.46);
+}
+.lock-avatar svg { width: 58px; height: 58px; opacity: .94; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); }
+.lock-name { font-size: 20px; font-weight: 600; letter-spacing: .01em; text-shadow: 0 2px 14px rgba(0,0,0,.28); }
+
+.lock-pass { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.lock-pass input {
+  width: 202px; height: 38px; border-radius: 19px;
+  border: 1px solid rgba(255,255,255,.36);
+  /* 中性半透明白玻璃（背景色 + 顶部柔光层） */
+  background-color: rgba(255,255,255,.18);
+  background-image: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.02));
+  backdrop-filter: blur(18px) saturate(40%) brightness(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(40%) brightness(1.1);
+  color: #fff; text-align: center; font-size: 14px; outline: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 4px 16px rgba(0,0,0,.12);
+  transition: background-color var(--dur-fast, 150ms) var(--ease-standard, ease),
+              border-color var(--dur-fast, 150ms) var(--ease-standard, ease),
+              box-shadow var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.lock-pass input::placeholder { color: rgba(255,255,255,.68); }
+.lock-pass input:hover { background-color: rgba(255,255,255,.24); }
+.lock-pass input:focus {
+  background-color: rgba(255,255,255,.28);
+  border-color: rgba(255,255,255,.82);
+  /* 柔和聚焦光环（覆盖 motion.css 对 #lock-input 的外环抑制） */
+  box-shadow:
+    0 0 0 3.5px rgba(255,255,255,.28),
+    0 8px 24px rgba(0,0,0,.2),
+    inset 0 1px 0 rgba(255,255,255,.34);
+}
+/* 登录箭头：默认中性玻璃，仅 hover/focus 时出 accent */
+.lock-pass button {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 4px 14px rgba(0,0,0,.14);
+  transition: background-color var(--dur-fast, 150ms) var(--ease-standard, ease),
+              transform var(--dur-instant, 90ms) var(--ease-standard, ease),
+              box-shadow var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.lock-pass button:hover {
+  background: var(--accent); /* 回退 */
+  background: color-mix(in srgb, var(--accent) 78%, transparent);
+  border-color: rgba(255,255,255,.42);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 18px rgba(10,132,255,.32);
+  transform: translateX(1px);
+}
+.lock-pass button:active { transform: scale(.94); filter: brightness(.94); }
+.lock-pass:focus-within button { border-color: rgba(255,255,255,.5); }
+.lock-hint { font-size: 11.5px; color: rgba(255,255,255,.62); margin-top: 1px; }
+
+/* --- 底部三个系统按钮 --- */
+.lock-bottom {
+  position: absolute; left: 50%; bottom: 4.6vh; transform: translateX(-50%);
+  z-index: 2; display: flex; gap: 26px;
+}
+.lock-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: rgba(255,255,255,.82); font-size: 12px;
+  transition: color var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.lock-btn svg {
+  width: 42px; height: 42px; padding: 10px; border-radius: 50%;
+  background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.26);
+  backdrop-filter: blur(14px) saturate(45%) brightness(1.08);
+  -webkit-backdrop-filter: blur(14px) saturate(45%) brightness(1.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 22px rgba(0,0,0,.16);
+  transition: background-color var(--dur-fast, 150ms) var(--ease-standard, ease),
+              transform var(--dur-fast, 150ms) var(--ease-spring, ease),
+              box-shadow var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.lock-btn:hover { color: #fff; }
+.lock-btn:hover svg {
+  background: rgba(255,255,255,.28);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 12px 26px rgba(0,0,0,.24);
+}
+.lock-btn:active svg { transform: scale(.92); background: rgba(255,255,255,.36); }
+.lock-btn:focus-visible { outline: none; }
+.lock-btn:focus-visible svg { box-shadow: 0 0 0 3px rgba(255,255,255,.3), inset 0 1px 0 rgba(255,255,255,.3); }
+
+/* ===== 睡眠 ===== */
+#sleep-overlay {
+  position: fixed; inset: 0; z-index: 9500; background: #000;
+  animation: sleepIn .8s ease forwards; cursor: pointer;
+}
+@keyframes sleepIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== 通用滚动条（macOS 悬浮式） ===== */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,.28); border-radius: 4px;
+  background-clip: padding-box; border: 1.5px solid transparent;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,.45); border: 1px solid transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ============================================================
+   通用控件（macOS 规范）
+   ============================================================ */
+.mac-btn {
+  height: 24px; padding: 0 14px; border-radius: var(--radius-ctl, 6px); font-size: 13px;
+  letter-spacing: -.06px; color: #fff;
+  background: var(--accent); /* 不支持 color-mix 时的回退 */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff 12%), var(--accent));
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.3), 0 1px 2px rgba(0,0,0,.16);
+  transition: filter var(--dur-fast, 150ms) var(--ease-standard, ease),
+              transform var(--dur-instant, 90ms) var(--ease-standard, ease),
+              box-shadow var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.mac-btn:hover { filter: brightness(1.06); }
+.mac-btn:active { filter: brightness(.9); transform: scale(.97); }
+.mac-btn:focus-visible { outline: none; box-shadow: var(--focus-ring, 0 0 0 3.5px rgba(10,132,255,.34)), inset 0 .5px 0 rgba(255,255,255,.3); }
+.mac-btn.secondary {
+  background: linear-gradient(180deg, #ffffff, #f2f2f5);
+  color: var(--text-main);
+  border: .5px solid rgba(0,0,0,.17);
+  box-shadow: 0 1px 2px rgba(0,0,0,.07), inset 0 .5px 0 rgba(255,255,255,.9);
+}
+.mac-btn.secondary:hover { background: linear-gradient(180deg, #fff, #ebebf0); }
+.mac-btn.secondary:active { background: linear-gradient(180deg, #ececf1, #e2e2e8); }
+html.dark-mode .mac-btn.secondary {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.16);
+  box-shadow: 0 1px 2px rgba(0,0,0,.3), inset 0 .5px 0 rgba(255,255,255,.12);
+}
+html.dark-mode .mac-btn.secondary:hover { background: rgba(255,255,255,.19); }
+html.dark-mode .mac-btn.secondary:active { background: rgba(255,255,255,.24); }
+
+/* macOS / iOS 开关动效
+   - 轨道是胶囊；旋钮也是胶囊，开合时旋钮会「长大」并变透明一点
+   - 绿色从左侧像液体一样铺满轨道
+   - 这里的透明度是写死的，不受全透/水晶档的玻璃透明度影响 */
+.mac-switch {
+  --sw-x: 0px;
+  position: relative; width: 44px; height: 20px; border-radius: 10px;
+  background: rgba(120, 120, 128, .32);
+  cursor: pointer; flex: none;
+  box-shadow: inset 0 .5px 2px rgba(0, 0, 0, .10);
+  transition: background-color 300ms cubic-bezier(.32, .72, 0, 1),
+              box-shadow 260ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 绿色液体层：从左边展开 */
+.mac-switch::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: #34c759;
+  opacity: 0;
+  transform: scaleX(.22);
+  transform-origin: left center;
+  transition: opacity 180ms ease,
+              transform 340ms cubic-bezier(.32, .72, 0, 1);
+}
+.mac-switch.on { background: rgba(120, 120, 128, 0); }
+.mac-switch.on::before { opacity: 1; transform: scaleX(1); }
+
+/* 白色玻璃旋钮：填充色会变透明，但玻璃边、高光、阴影始终保留，
+   所以「完全透明」时仍然是一颗有形的液态玻璃纽扣，而不是消失 */
+.mac-switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 25px; height: 16px; border-radius: 8px; z-index: 1;
+  background-color: rgba(255, 255, 255, .80);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .70), rgba(255, 255, 255, 0) 42%, rgba(255, 255, 255, .16));
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, .20),
+    0 0 0 .5px rgba(0, 0, 0, .06),
+    inset 0 .75px 0 rgba(255, 255, 255, .95),
+    inset 0 -.75px 1px rgba(0, 0, 0, .08),
+    inset 0 0 0 .75px rgba(255, 255, 255, .55);
+  transform: translateX(var(--sw-x)) scaleX(.98) scaleY(.96);
+  transition: transform 340ms cubic-bezier(.34, 1.35, .64, 1),
+              background-color 260ms ease,
+              box-shadow 260ms ease;
+}
+.mac-switch.on::after {
+  --sw-x: 17px;
+  background-color: rgba(255, 255, 255, .70);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, .15),
+    0 0 0 .5px rgba(0, 0, 0, .05),
+    inset 0 .75px 0 rgba(255, 255, 255, .95),
+    inset 0 -.75px 1px rgba(0, 0, 0, .06),
+    inset 0 -1px 2px rgba(52, 199, 89, .30),
+    inset 0 0 0 .75px rgba(255, 255, 255, .5);
+  transform: translateX(var(--sw-x)) scaleX(1.08) scaleY(1.1);
+}
+html.dark-mode .mac-switch { background: rgba(120, 120, 128, .40); }
+html.dark-mode .mac-switch.on { background: rgba(120, 120, 128, 0); }
+
+.mac-switch:hover::after {
+  box-shadow:
+    0 1.5px 4px rgba(0, 0, 0, .24),
+    0 0 0 .5px rgba(0, 0, 0, .06),
+    inset 0 .75px 0 rgba(255, 255, 255, .98),
+    inset 0 -.75px 1px rgba(0, 0, 0, .08),
+    inset 0 0 0 .75px rgba(255, 255, 255, .55);
+}
+/* 按下时横向拉长，松开后回弹 */
+.mac-switch:active::after {
+  transform: translateX(var(--sw-x)) scaleX(1.12) scaleY(.98);
+}
+.mac-switch.on:active::after {
+  --sw-x: 17px;
+  transform: translateX(var(--sw-x)) scaleX(1.14) scaleY(1.04);
+}
+.mac-switch.disabled { opacity: .45; pointer-events: none; }
+
+/* 点击开/关：旋钮先放大，同时填充逐渐变透明（始终保留玻璃轮廓/高光），
+   然后在缩小过程中一点点恢复不透明。最终帧与静止状态完全一致。 */
+@keyframes swKnobOn {
+  0%   {
+    transform: translateX(0px)  scaleX(.98)  scaleY(.96);
+    background-color: rgba(255, 255, 255, .80);
+    filter: brightness(1);
+  }
+  45%  {
+    transform: translateX(9px)  scaleX(1.22) scaleY(1.18);
+    background-color: rgba(255, 255, 255, .30);
+    filter: brightness(1);
+  }
+  100% {
+    transform: translateX(17px) scaleX(1.08) scaleY(1.10);
+    background-color: rgba(255, 255, 255, .70);
+    filter: brightness(1);
+  }
+}
+@keyframes swKnobOff {
+  0%   {
+    transform: translateX(17px) scaleX(1.08) scaleY(1.10);
+    background-color: rgba(255, 255, 255, .70);
+    filter: brightness(1);
+  }
+  45%  {
+    transform: translateX(8px)  scaleX(1.22) scaleY(1.18);
+    background-color: rgba(255, 255, 255, .30);
+    filter: brightness(1);
+  }
+  100% {
+    transform: translateX(0px)  scaleX(.98)  scaleY(.96);
+    background-color: rgba(255, 255, 255, .80);
+    filter: brightness(1);
+  }
+}
+.mac-switch.sw-anim-on::after {
+  animation: swKnobOn 560ms cubic-bezier(.32, .72, 0, 1) both;
+}
+.mac-switch.sw-anim-off::after {
+  animation: swKnobOff 560ms cubic-bezier(.32, .72, 0, 1) both;
+}
+/* 绿色液体层也走 keyframes，和旋钮同一时间轴 */
+@keyframes swFillOn {
+  0%   { opacity: 0; transform: scaleX(.22); }
+  55%  { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+@keyframes swFillOff {
+  0%   { opacity: 1; transform: scaleX(1); }
+  55%  { opacity: 0; transform: scaleX(.22); }
+  100% { opacity: 0; transform: scaleX(.22); }
+}
+.mac-switch.sw-anim-on::before {
+  animation: swFillOn 560ms cubic-bezier(.32, .72, 0, 1) both;
+}
+.mac-switch.sw-anim-off::before {
+  animation: swFillOff 560ms cubic-bezier(.32, .72, 0, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mac-switch.sw-anim-on::after,
+  .mac-switch.sw-anim-off::after,
+  .mac-switch.sw-anim-on::before,
+  .mac-switch.sw-anim-off::before { animation: none; }
+}
+
+/* 下拉选择 */
+.mac-select {
+  height: 22px; border-radius: var(--radius-ctl, 6px); border: .5px solid rgba(0,0,0,.18);
+  background: linear-gradient(180deg,#fff,#f4f4f7); font-size: 12.5px;
+  color: var(--text-main); padding: 0 7px; outline: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06), inset 0 .5px 0 rgba(255,255,255,.9);
+  transition: border-color var(--dur-fast, 150ms) var(--ease-standard, ease),
+              box-shadow var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.mac-select:hover { border-color: rgba(0,0,0,.26); }
+.mac-select:focus-visible { box-shadow: var(--focus-ring, 0 0 0 3.5px rgba(10,132,255,.34)); }
+html.dark-mode .mac-select {
+  background: rgba(255,255,255,.1);
+  border-color: rgba(255,255,255,.18);
+  color: var(--text-main);
+  box-shadow: 0 1px 2px rgba(0,0,0,.25), inset 0 .5px 0 rgba(255,255,255,.1);
+}
+
+/* 分段控件 */
+.mac-seg {
+  display: inline-flex; background: rgba(120,120,128,.14); border-radius: 7px; padding: 2px;
+}
+.mac-seg button {
+  padding: 2.5px 13px; border-radius: 5px; font-size: 12px; color: var(--text-sec);
+  letter-spacing: -.06px;
+  transition: background-color var(--dur-fast, 150ms) var(--ease-standard, ease),
+              color var(--dur-fast, 150ms) var(--ease-standard, ease),
+              transform var(--dur-instant, 90ms) var(--ease-standard, ease),
+              box-shadow var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.mac-seg button:hover { color: var(--text-main); background: rgba(255,255,255,.45); }
+html.dark-mode .mac-seg button:hover { background: rgba(255,255,255,.1); }
+.mac-seg button:active { transform: scale(.96); }
+.mac-seg button.on {
+  background: #fff; color: var(--text-main);
+  box-shadow: 0 1px 3px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.04); font-weight: 600;
+}
+html.dark-mode .mac-seg { background: rgba(255,255,255,.1); }
+html.dark-mode .mac-seg button.on { background: rgba(255,255,255,.22); }
+
+/* 滑块 */
+.mac-range {
+  -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px;
+  background: rgba(120,120,128,.28); outline: none;
+}
+.mac-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 19px; height: 19px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0,0,0,.34), 0 0 0 .5px rgba(0,0,0,.06);
+  cursor: pointer;
+  transition: transform var(--dur-fast, 150ms) var(--ease-standard, ease),
+              box-shadow var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.mac-range:hover::-webkit-slider-thumb { transform: scale(1.06); box-shadow: 0 2px 8px rgba(0,0,0,.4), 0 0 0 .5px rgba(0,0,0,.06); }
+.mac-range:active::-webkit-slider-thumb { transform: scale(.97); }
+html.dark-mode .mac-range { background: rgba(255,255,255,.2); }
+html.dark-mode .mac-range::-webkit-slider-thumb { background: #f2f2f4; }
+
+/* 输入框聚焦环 */
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3.5px rgba(10,132,255,.32), 0 0 0 .5px rgba(10,132,255,.5);
+}
+
+/* ============================================================
+   Toast（通知横幅）
+   结构由 notifications.js 生成，勿改 .toast.out / .toast-close 契约
+   ============================================================ */
+#toast-area {
+  position: fixed; top: 42px; right: 16px; z-index: 8000;
+  display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+}
+.toast {
+  position: relative;
+  min-width: 304px; max-width: 372px; padding: 12px 15px 13px; border-radius: 15px;
+  /* 用 background-color + background-image 分层：暗色检查读取的是 background-color */
+  background-color: rgba(250,250,252,.9);
+  background-image: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0) 42%);
+  backdrop-filter: blur(34px) saturate(180%);
+  -webkit-backdrop-filter: blur(34px) saturate(180%);
+  border: .5px solid rgba(255,255,255,.62);
+  box-shadow:
+    0 1px 1px rgba(0,0,0,.06),
+    0 10px 26px rgba(0,0,0,.18),
+    0 24px 60px rgba(0,0,0,.16),
+    inset 0 .5px 0 rgba(255,255,255,.7);
+  display: flex; gap: 12px; align-items: center;
+}
+/* .toast 的进出场 / 拖拽动画由 shell-chrome 在 css/desktop.css 中统一提供，此处只做材质 */
+.toast:hover { background-color: rgba(255,255,255,.84); }
+.toast-icon {
+  width: 40px; height: 40px; border-radius: 10px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.14));
+}
+/* notifications.js 给内层写死了 34px，这里提升到 38px 以匹配 macOS 通知图标比例 */
+.toast-icon > div { width: 38px !important; height: 38px !important; }
+.toast-title {
+  font-size: 13.5px; font-weight: 650; color: var(--text-main);
+  letter-spacing: -.01em; line-height: 1.3;
+}
+.toast-body {
+  font-size: 12.5px; color: var(--text-sec); margin-top: 3px; line-height: 1.42;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.toast-close {
+  transition: transform var(--dur-instant, 90ms) var(--ease-standard, ease),
+              filter var(--dur-fast, 150ms) var(--ease-standard, ease);
+}
+.toast-close:hover { filter: brightness(1.25); transform: scale(1.08); }
+.toast-close:active { transform: scale(.9); }
+
+/* 暗色：深灰毛玻璃，而不是纯白卡片 */
+html.dark-mode .toast {
+  background-color: rgba(42,42,46,.82);
+  background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 46%);
+  border-color: rgba(255,255,255,.12);
+  box-shadow:
+    0 1px 1px rgba(0,0,0,.3),
+    0 10px 26px rgba(0,0,0,.4),
+    0 24px 64px rgba(0,0,0,.42),
+    inset 0 .5px 0 rgba(255,255,255,.1);
+}
+html.dark-mode .toast:hover { background-color: rgba(52,52,57,.86); }
+html.dark-mode .toast-title { color: rgba(255,255,255,.93); }
+
+/* ===== 真实应用图标（assets/icons/*.png） =====
+   Icons.get() 对已收录的应用返回 <img class="app-icon-img">；
+   容器（dock/launchpad/窗口/通知等）已有固定尺寸，这里只负责填满。 */
+.app-icon-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+html.dark-mode .toast-body { color: rgba(255,255,255,.6); }
