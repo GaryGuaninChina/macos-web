@@ -123,7 +123,7 @@ macos-web/
 
 ## License
 
-[MIT](LICENSE) © 2026 GaryGuaninChina
+[MIT](LICENSE) © 2026 管子AI实验室
 
 ---
 
